@@ -19,7 +19,6 @@ interface createUploadsComponentsProps {
   loggingBucket: s3.IBucket;
   isDev: boolean;
   mpriamrole: string;
-  mprdeviam: string;
   tables: DynamoDBTable[];
   bucketPrefix?: string;
   attachmentsBucketName: string;
@@ -32,7 +31,6 @@ export function createUploadsComponents(props: createUploadsComponentsProps) {
     loggingBucket,
     isDev,
     mpriamrole,
-    mprdeviam,
     tables,
     bucketPrefix,
     attachmentsBucketName,
@@ -75,10 +73,7 @@ export function createUploadsComponents(props: createUploadsComponentsProps) {
         }),
         new iam.PolicyStatement({
           effect: iam.Effect.ALLOW,
-          principals: [
-            new iam.ArnPrincipal(mpriamrole),
-            new iam.ArnPrincipal(mprdeviam),
-          ],
+          principals: [new iam.ArnPrincipal(mpriamrole)],
           actions: [
             "kms:Encrypt",
             "kms:Decrypt",
@@ -201,10 +196,7 @@ export function createUploadsComponents(props: createUploadsComponentsProps) {
 
   attachmentsBucket.addToResourcePolicy(
     new iam.PolicyStatement({
-      principals: [
-        new iam.ArnPrincipal(mpriamrole),
-        new iam.ArnPrincipal(mprdeviam),
-      ],
+      principals: [new iam.ArnPrincipal(mpriamrole)],
       effect: iam.Effect.ALLOW,
       actions: ["s3:GetBucketLocation", "s3:ListBucket", "s3:GetObject"],
       resources: [
@@ -296,10 +288,7 @@ export function createUploadsComponents(props: createUploadsComponentsProps) {
 
   dynamoBucket.addToResourcePolicy(
     new iam.PolicyStatement({
-      principals: [
-        new iam.ArnPrincipal(mpriamrole),
-        new iam.ArnPrincipal(mprdeviam),
-      ],
+      principals: [new iam.ArnPrincipal(mpriamrole)],
       effect: iam.Effect.ALLOW,
       actions: ["s3:GetBucketLocation", "s3:ListBucket", "s3:GetObject"],
       resources: [dynamoBucket.bucketArn, `${dynamoBucket.bucketArn}/*`],
