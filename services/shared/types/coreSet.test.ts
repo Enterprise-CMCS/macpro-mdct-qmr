@@ -1,4 +1,5 @@
 import {
+  abbreviationFor,
   isCoreSetAbbr,
   isCoreSetIdentifier,
   isCoreSetStatus,
@@ -6,6 +7,24 @@ import {
 } from "./coreSet";
 
 describe("Core Set type utilities", () => {
+  describe("abbreviationFor", () => {
+    it("should parse abbreviations from coreSetAbbrs and coreSetIdentifiers", () => {
+      expect(abbreviationFor("ACS")).toBe("ACS");
+      expect(abbreviationFor("ACSC")).toBe("ACSC");
+      expect(abbreviationFor("ACSM")).toBe("ACSM");
+      expect(abbreviationFor("CCS")).toBe("CCS");
+      expect(abbreviationFor("CCSC")).toBe("CCSC");
+      expect(abbreviationFor("CCSM")).toBe("CCSM");
+      expect(abbreviationFor("HHCS")).toBe("HHCS");
+      expect(abbreviationFor("HHCS_24-0024")).toBe("HHCS");
+    });
+
+    it("should always return a CoreSetAbbr, or nothing", () => {
+      expect(abbreviationFor("foo_bar")).toBe(undefined);
+      expect(abbreviationFor(undefined)).toBe(undefined);
+    });
+  });
+
   describe("isCoreSetAbbr", () => {
     it("should accept known values", () => {
       expect(isCoreSetAbbr("ACS")).toBe(true);
