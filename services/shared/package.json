@@ -21,11 +21,6 @@
     "typescript": "^5.9.3"
   },
   "jest": {
-    "collectCoverageFrom": [
-      "handlers/**/*.{ts,tsx}",
-      "libs/**/*.{ts,tsx}",
-      "storage/**/*.{ts,tsx}"
-    ],
     "coverageReporters": [
       "json",
       [
@@ -37,24 +32,8 @@
       "text",
       "text-summary"
     ],
-    "globals": {
-      "isolatedModules": true
-    },
-    "moduleDirectories": [
-      "node_modules",
-      "handlers",
-      "libs",
-      "util",
-      "storage"
-    ],
-    "setupFilesAfterEnv": [],
-    "testTimeout": 33000,
     "transform": {
       "^.+\\.(t|j)sx?$": "ts-jest"
-    },
-    "transformIgnorePatterns": [
-      "node_modules/(?!(sanitize-html|htmlparser2|entities|domhandler|domelementtype|domutils|dom-serializer))"
-    ],
-    "verbose": true
+    }
   }
 }
