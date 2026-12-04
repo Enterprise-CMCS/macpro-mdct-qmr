@@ -1,4 +1,4 @@
-import { FormEvent } from "react";
+import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
 import * as CUI from "@chakra-ui/react";
 import { signIn } from "aws-amplify/auth";
@@ -10,13 +10,17 @@ const LocalLogin = () => {
     email: "",
     password: "",
   });
+  const [loginError, setLoginError] = useState(false);
+
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setLoginError(false);
     try {
       await signIn({ username: fields.email, password: fields.password });
       navigate(`/`);
     } catch (error) {
       console.log("Error while logging in.", error);
+      setLoginError(true);
     }
   }
 
@@ -51,6 +55,14 @@ const LocalLogin = () => {
           onChange={handleFieldChange}
           autoComplete="password"
         />
+        {loginError && (
+          <CUI.Alert status="error" role="alert">
+            <CUI.AlertIcon />
+            <CUI.AlertDescription>
+              Unable to sign in. Please try again.
+            </CUI.AlertDescription>
+          </CUI.Alert>
+        )}
         <CUI.Button
           colorScheme="teal"
           width="full"
