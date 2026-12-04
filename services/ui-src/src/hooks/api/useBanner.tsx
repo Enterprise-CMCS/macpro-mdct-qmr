@@ -17,7 +17,7 @@ export const useWriteBanner = () => {
 const _getBanner = async (bannerKey: string) => {
   const banner = await getBanner(bannerKey);
   // useQuery rejects undefined, so our "no banner" value is an empty object instead.
-  return (await banner?.Item) ?? {};
+  return (await banner) ?? {};
 };
 
 export const useGetBanner = (bannerKey: string) => {

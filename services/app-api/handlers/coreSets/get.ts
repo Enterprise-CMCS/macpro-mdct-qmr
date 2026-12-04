@@ -117,8 +117,6 @@ export const getCoreSet = handler(async (event, _context) => {
   const queryValue = await getCoreSetFromTable({ state, year, coreSet });
   return {
     status: StatusCodes.SUCCESS,
-    body: {
-      Item: queryValue,
-    },
+    body: queryValue,
   };
 });

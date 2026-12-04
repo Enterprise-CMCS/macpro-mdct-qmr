@@ -99,7 +99,7 @@ const StepsAndProgressSection = ({
 
   const rows = [
     {
-      status: data?.Item?.status,
+      status: data?.status,
       label: {
         title: "Complete Core Set Qualifier Questions",
         hintText: `Complete the ${coreSetName} Core Set Qualifier Questions before submitting the Core Set report.`,
@@ -527,7 +527,7 @@ export const CoreSet = () => {
           coreSetStatus={coreSetStatus}
           completedAmount={completedAmount}
           measures={measures}
-          submitted={data?.Item?.submitted}
+          submitted={data?.submitted}
           year={year}
         ></StepsAndProgressSection>
         <CUI.Box mt="4">
