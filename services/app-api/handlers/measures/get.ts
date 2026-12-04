@@ -100,9 +100,7 @@ export const getMeasure = handler(async (event, _context) => {
 
   return {
     status: StatusCodes.SUCCESS,
-    body: {
-      Item: queryValue,
-    },
+    body: queryValue,
   };
 });
 
