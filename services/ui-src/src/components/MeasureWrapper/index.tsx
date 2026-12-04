@@ -218,7 +218,7 @@ export const MeasureWrapper = ({
     coreSet: params.coreSetId as CoreSetAbbr,
     measure: measureId,
   });
-  const measureData = apiData?.Item;
+  const measureData = apiData;
   const { detailedDescription, stratificationRequired } = measureData || {};
 
   const { coreSetId } = useParams();
@@ -235,8 +235,8 @@ export const MeasureWrapper = ({
     // reset core set qualifier data to use the default values for table rendering
     if (
       !methods.formState.isDirty &&
-      !apiData?.Item?.data &&
-      apiData?.Item?.measure === "CSQ"
+      !apiData?.data &&
+      apiData?.measure === "CSQ"
     ) {
       methods.reset(
         coreSetId
@@ -248,7 +248,7 @@ export const MeasureWrapper = ({
     }
     // default loaded data reset
     else {
-      methods.reset(apiData?.Item?.data);
+      methods.reset(apiData?.data);
     }
   }, [apiData, methods, defaultData, coreSetId]);
 
@@ -422,7 +422,7 @@ export const MeasureWrapper = ({
 
   const breadCrumbName =
     separatedCoreSet?.[params.coreSetId] ??
-    `- ${formatTitle(apiData?.Item?.description)}`;
+    `- ${formatTitle(apiData?.description)}`;
 
   // Individual Measures -> "AAB-CH - Medicaid: Child Core Set Measures - 2025 QMR"
   const tabTitle = (() => {
@@ -494,7 +494,7 @@ export const MeasureWrapper = ({
             path: `/${params.state}/${year}/${params.coreSetId}/${measureId}`,
             name:
               defaultVals?.title ??
-              `${measureId} ${apiData?.Item ? breadCrumbName : ""}`,
+              `${measureId} ${apiData ? breadCrumbName : ""}`,
           },
         ]}
         buttons={

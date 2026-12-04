@@ -14,5 +14,5 @@ export const fetchBanner = handler(async (event, _context) => {
   const response = await getBannerFromTable(bannerId);
 
   const status = StatusCodes.SUCCESS;
-  return { status: status, body: { Item: response } };
+  return { status: status, body: response };
 });
