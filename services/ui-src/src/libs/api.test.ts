@@ -1,5 +1,4 @@
 import { del, get, post, put } from "aws-amplify/api";
-import { fetchAuthSession } from "aws-amplify/auth";
 import { AdminBannerData } from "types";
 import {
   createCoreSet,
@@ -22,14 +21,22 @@ import {
 } from "./api";
 
 jest.mock("aws-amplify/api", () => ({
-  del: jest.fn(),
-  get: jest.fn(),
-  post: jest.fn(),
-  put: jest.fn(),
+  del: jest.fn().mockReturnValue({
+    response: Promise.resolve({ body: { text: () => Promise.resolve("") } }),
+  }),
+  get: jest.fn().mockReturnValue({
+    response: Promise.resolve({ body: { text: () => Promise.resolve("") } }),
+  }),
+  post: jest.fn().mockReturnValue({
+    response: Promise.resolve({ body: { text: () => Promise.resolve("") } }),
+  }),
+  put: jest.fn().mockReturnValue({
+    response: Promise.resolve({ body: { text: () => Promise.resolve("") } }),
+  }),
 }));
 
 jest.mock("aws-amplify/auth", () => ({
-  fetchAuthSession: jest.fn(),
+  fetchAuthSession: jest.fn().mockResolvedValue({}),
   signOut: jest.fn(),
 }));
 
@@ -47,137 +54,131 @@ const bannerData = { key: "test-banner" } as AdminBannerData;
 describe("API resource paths", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.mocked(fetchAuthSession).mockResolvedValue({} as any);
-    for (const request of [del, get, post, put]) {
-      jest.mocked(request).mockReturnValue({
-        response: Promise.resolve({ body: { text: async () => "" } }),
-      } as any);
-    }
   });
 
   it.each([
-    [
-      "listMeasures",
-      () => listMeasures(input),
-      get,
-      "/coreset/AL/2027/ACS/measures",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "getReportingYears",
-      () => getReportingYears(input),
-      get,
-      "/coreset/reportingyears",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "getMeasureListInfo",
-      () => getMeasureListInfo(input),
-      get,
-      "/coreset/measureListInfo",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "getMeasure",
-      () => getMeasure(input),
-      get,
-      "/coreset/AL/2027/ACS/measures/CDF-AD",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "createMeasure",
-      () => createMeasure(input),
-      post,
-      "/coreset/AL/2027/ACS/measures/CDF-AD",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "editMeasure",
-      () => editMeasure(input),
-      put,
-      "/coreset/AL/2027/ACS/measures/CDF-AD",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "deleteMeasure",
-      () => deleteMeasure(input),
-      del,
-      "/coreset/AL/2027/ACS/measures/CDF-AD",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "getAllCoreSets",
-      () => getAllCoreSets(input),
-      get,
-      "/coreset/AL/2027",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "getCoreSet",
-      () => getCoreSet(input),
-      get,
-      "/coreset/AL/2027/ACS-ID",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "createCoreSet",
-      () => createCoreSet(input),
-      post,
-      "/coreset/AL/2027/ACS",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "editCoreSet",
-      () => editCoreSet(input),
-      put,
-      "/coreset/AL/2027/ACS",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "deleteCoreSet",
-      () => deleteCoreSet(input),
-      del,
-      "/coreset/AL/2027/ACS",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "getRate",
-      () => getRate(input),
-      get,
-      "/rate/AL/2027/ACS/CDF-AD",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "getPDF",
-      () => getPDF(input),
-      post,
-      "/coreset/AL/2027/ACS/pdf",
-      { headers: { "x-api-key": undefined }, body: input.body },
-    ],
-    [
-      "getBanner",
-      () => getBanner(bannerData.key),
-      get,
-      "/banners/test-banner",
-      { headers: { "x-api-key": undefined } },
-    ],
-    [
-      "writeBanner",
-      () => writeBanner(bannerData),
-      post,
-      "/banners/test-banner",
-      { headers: { "x-api-key": undefined }, body: bannerData },
-    ],
-    [
-      "deleteBanner",
-      () => deleteBanner(bannerData.key),
-      del,
-      "/banners/test-banner",
-      { headers: { "x-api-key": undefined } },
-    ],
+    {
+      name: "listMeasures",
+      operation: () => listMeasures(input),
+      request: get,
+      path: "/coreset/AL/2027/ACS/measures",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "getReportingYears",
+      operation: () => getReportingYears(input),
+      request: get,
+      path: "/coreset/reportingyears",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "getMeasureListInfo",
+      operation: () => getMeasureListInfo(input),
+      request: get,
+      path: "/coreset/measureListInfo",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "getMeasure",
+      operation: () => getMeasure(input),
+      request: get,
+      path: "/coreset/AL/2027/ACS/measures/CDF-AD",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "createMeasure",
+      operation: () => createMeasure(input),
+      request: post,
+      path: "/coreset/AL/2027/ACS/measures/CDF-AD",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "editMeasure",
+      operation: () => editMeasure(input),
+      request: put,
+      path: "/coreset/AL/2027/ACS/measures/CDF-AD",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "deleteMeasure",
+      operation: () => deleteMeasure(input),
+      request: del,
+      path: "/coreset/AL/2027/ACS/measures/CDF-AD",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "getAllCoreSets",
+      operation: () => getAllCoreSets(input),
+      request: get,
+      path: "/coreset/AL/2027",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "getCoreSet",
+      operation: () => getCoreSet(input),
+      request: get,
+      path: "/coreset/AL/2027/ACS-ID",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "createCoreSet",
+      operation: () => createCoreSet(input),
+      request: post,
+      path: "/coreset/AL/2027/ACS",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "editCoreSet",
+      operation: () => editCoreSet(input),
+      request: put,
+      path: "/coreset/AL/2027/ACS",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "deleteCoreSet",
+      operation: () => deleteCoreSet(input),
+      request: del,
+      path: "/coreset/AL/2027/ACS",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "getRate",
+      operation: () => getRate(input),
+      request: get,
+      path: "/rate/AL/2027/ACS/CDF-AD",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "getPDF",
+      operation: () => getPDF(input),
+      request: post,
+      path: "/coreset/AL/2027/ACS/pdf",
+      options: { headers: { "x-api-key": undefined }, body: input.body },
+    },
+    {
+      name: "getBanner",
+      operation: () => getBanner(bannerData.key),
+      request: get,
+      path: "/banners/test-banner",
+      options: { headers: { "x-api-key": undefined } },
+    },
+    {
+      name: "writeBanner",
+      operation: () => writeBanner(bannerData),
+      request: post,
+      path: "/banners/test-banner",
+      options: { headers: { "x-api-key": undefined }, body: bannerData },
+    },
+    {
+      name: "deleteBanner",
+      operation: () => deleteBanner(bannerData.key),
+      request: del,
+      path: "/banners/test-banner",
+      options: { headers: { "x-api-key": undefined } },
+    },
   ])(
-    "%s uses the resource path and HTTP method",
-    async (_name, operation, request, path, options) => {
+    "$name uses the resource path and HTTP method",
+    async ({ operation, request, path, options }) => {
       await operation();
 
       expect(request).toHaveBeenCalledWith({
