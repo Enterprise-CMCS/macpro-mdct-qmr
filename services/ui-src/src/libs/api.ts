@@ -155,7 +155,7 @@ async function getRate(inputObj: any) {
   const opts = await requestOptions();
   opts.body = inputObj.body;
   return await apiLib.get(
-    `/rate/${inputObj.state}/${inputObj.year}/${inputObj.coreSet}/${inputObj.measure}`,
+    `/coreset/${inputObj.state}/${inputObj.year}/${inputObj.coreSet}/combinedrates/${inputObj.measure}`,
     opts
   );
 }

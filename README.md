@@ -321,9 +321,9 @@ These are used to determine the unique ID of the DynamoDB record.
 
 ##### Rates
 
-| Method | Path                                       | Description                      |
-| ------ | ------------------------------------------ | -------------------------------- |
-| `GET`  | `/rate/{state}/{year}/{coreSet}/{measure}` | Get combined rates for a measure |
+| Method | Path                                                        | Description                      |
+| ------ | ----------------------------------------------------------- | -------------------------------- |
+| `GET`  | `/coreset/{state}/{year}/{coreSet}/combinedrates/{measure}` | Get combined rates for a measure |
 
 ##### PDF Generation
 

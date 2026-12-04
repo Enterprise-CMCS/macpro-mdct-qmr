@@ -145,7 +145,7 @@ describe("API resource paths", () => {
       name: "getRate",
       operation: () => getRate(input),
       request: get,
-      path: "/rate/AL/2027/ACS/CDF-AD",
+      path: "/coreset/AL/2027/ACS/combinedrates/CDF-AD",
       options: { headers: { "x-api-key": undefined }, body: input.body },
     },
     {
