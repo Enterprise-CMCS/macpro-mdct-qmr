@@ -6,7 +6,7 @@ const emailForCognito = "input[name='email']";
 const passwordForCognito = "input[name='password']";
 const coresetListRoute = "**/coreset/*/*";
 const adminBannerRoute = "**/banners/admin-banner-id";
-const reportingYearsRoute = "**/coreset/reportingyears";
+const reportingYearsRoute = "**/years";
 const ldEvalxRoute = "https://clientsdk.launchdarkly.us/sdk/evalx/**";
 const ldStreamRoute = "https://clientstream.launchdarkly.us/eval/**";
 

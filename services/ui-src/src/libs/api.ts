@@ -65,13 +65,13 @@ async function listMeasures(inputObj: any) {
 async function getReportingYears(inputObj: any) {
   const opts = await requestOptions();
   opts.body = inputObj.body;
-  return await apiLib.get(`/coreset/reportingyears`, opts);
+  return await apiLib.get(`/years`, opts);
 }
 
 async function getMeasureListInfo(inputObj: any) {
   const opts = await requestOptions();
   opts.body = inputObj.body;
-  return await apiLib.get(`/coreset/measureListInfo`, opts);
+  return await apiLib.get(`/measures`, opts);
 }
 
 async function getMeasure(inputObj: any) {

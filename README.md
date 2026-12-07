@@ -314,10 +314,10 @@ These are used to determine the unique ID of the DynamoDB record.
 
 ##### Metadata & Utilities
 
-| Method | Path                       | Description                   |
-| ------ | -------------------------- | ----------------------------- |
-| `GET`  | `/coreset/reportingyears`  | Get available reporting years |
-| `GET`  | `/coreset/measureListInfo` | Get measure metadata          |
+| Method | Path        | Description                   |
+| ------ | ----------- | ----------------------------- |
+| `GET`  | `/years`    | Get available reporting years |
+| `GET`  | `/measures` | Get measure metadata          |
 
 ##### Rates
 

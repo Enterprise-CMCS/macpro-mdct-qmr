@@ -68,14 +68,14 @@ describe("API resource paths", () => {
       name: "getReportingYears",
       operation: () => getReportingYears(input),
       request: get,
-      path: "/coreset/reportingyears",
+      path: "/years",
       options: { headers: { "x-api-key": undefined }, body: input.body },
     },
     {
       name: "getMeasureListInfo",
       operation: () => getMeasureListInfo(input),
       request: get,
-      path: "/coreset/measureListInfo",
+      path: "/measures",
       options: { headers: { "x-api-key": undefined }, body: input.body },
     },
     {

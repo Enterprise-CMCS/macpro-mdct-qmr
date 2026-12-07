@@ -180,7 +180,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "getReportingYears", {
     entry: "services/app-api/handlers/measures/get.ts",
     handler: "getReportingYears",
-    path: "coreset/reportingyears",
+    path: "years",
     method: "GET",
     ...commonProps,
   });
@@ -188,7 +188,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "getMeasureListInfo", {
     entry: "services/app-api/handlers/measures/get.ts",
     handler: "getMeasureListInfo",
-    path: "coreset/measureListInfo",
+    path: "measures",
     method: "GET",
     ...commonProps,
   });
