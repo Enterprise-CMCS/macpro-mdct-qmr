@@ -10,9 +10,6 @@ const CPAAD = lazy(() =>
 const CPCCH = lazy(() =>
   import("./CPCCH").then((module) => ({ default: module.CPCCH }))
 );
-const MSCAD = lazy(() =>
-  import("./MSCAD").then((module) => ({ default: module.MSCAD }))
-);
 const PCRAD = lazy(() =>
   import("./PCRAD").then((module) => ({ default: module.PCRAD }))
 );
@@ -28,8 +25,6 @@ const twentyTwentySevenMeasures = {
   "ADD-CH": measureTemplate,
   "AIF-HH": measureTemplate,
   "AIS-AD": measureTemplate,
-  "AMR-AD": measureTemplate,
-  "AMR-CH": measureTemplate,
   "APM-CH": measureTemplate,
   "APP-CH": measureTemplate,
   "BCS-AD": measureTemplate,
@@ -52,7 +47,9 @@ const twentyTwentySevenMeasures = {
   "CPA-AD": CPAAD,
   "CPC-CH": CPCCH,
   "DEV-CH": measureTemplate,
+  // "DOE-AD": measureTemplate, // TO DO: replace with real measure
   "EDV-AD": measureTemplate,
+  // "EHBC-AD": measureTemplate, // TO DO: replace with real measure
   "FUA-AD": measureTemplate,
   "FUA-CH": measureTemplate,
   "FUA-HH": measureTemplate,
@@ -73,7 +70,6 @@ const twentyTwentySevenMeasures = {
   "LRCD-AD": AutocompletedMeasureTemplate,
   "LRCD-CH": AutocompletedMeasureTemplate,
   "LSC-CH": measureTemplate,
-  "MSC-AD": MSCAD,
   "OEV-CH": measureTemplate,
   "OEVP-AD": measureTemplate,
   "OEVP-CH": measureTemplate,

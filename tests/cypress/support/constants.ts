@@ -10,7 +10,6 @@ export const measureAbbrList = {
   ADULT: [
     "AAB-AD",
     "AIS-AD",
-    "AMR-AD",
     "BCS-AD",
     "CBP-AD",
     "CCP-AD",
@@ -21,7 +20,9 @@ export const measureAbbrList = {
     "COB-AD",
     "COL-AD",
     "CPA-AD",
+    // "DOE-AD", //TO-DO: turn on when measure has been added
     "EDV-AD",
+    // "EHBC-AD", //TO-DO: turn on when measure has been added
     "FUA-AD",
     "FUH-AD",
     "FUM-AD",
@@ -30,7 +31,6 @@ export const measureAbbrList = {
     "HVL-AD",
     "IET-AD",
     "LRCD-AD",
-    "MSC-AD",
     "OEVP-AD",
     "OUD-AD",
     "PCR-AD",
@@ -48,7 +48,6 @@ export const measureAbbrList = {
   CHILD: [
     "AAB-CH",
     "ADD-CH",
-    "AMR-CH",
     "APM-CH",
     "APP-CH",
     "CCP-CH",

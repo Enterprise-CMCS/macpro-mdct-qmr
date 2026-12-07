@@ -19,10 +19,6 @@ export const measureList2027: MeasureMetaData[] = [
   },
   {
     type: "A",
-    measure: "AMR-AD",
-  },
-  {
-    type: "A",
     measure: "AIS-AD",
   },
   {
@@ -69,7 +65,15 @@ export const measureList2027: MeasureMetaData[] = [
   },
   {
     type: "A",
+    measure: "DOE-AD",
+  },
+  {
+    type: "A",
     measure: "EDV-AD",
+  },
+  {
+    type: "A",
+    measure: "EHBC-AD",
   },
   {
     type: "A",
@@ -117,12 +121,6 @@ export const measureList2027: MeasureMetaData[] = [
     type: "A",
     measure: "LRCD-AD",
     autocompleteOnCreation: true,
-  },
-  {
-    type: "A",
-    measure: "MSC-AD",
-    measureType: MeasureType.MANDATORY,
-    typeTagForCoreSets: [CoreSetAbbr.ACSM, CoreSetAbbr.ACS],
   },
   {
     type: "A",
@@ -196,16 +194,6 @@ export const measureList2027: MeasureMetaData[] = [
   {
     type: "C",
     measure: "ADD-CH",
-    measureType: MeasureType.MANDATORY,
-    stratificationRequired: [
-      CoreSetAbbr.CCS,
-      CoreSetAbbr.CCSC,
-      CoreSetAbbr.CCSM,
-    ],
-  },
-  {
-    type: "C",
-    measure: "AMR-CH",
     measureType: MeasureType.MANDATORY,
     stratificationRequired: [
       CoreSetAbbr.CCS,
@@ -369,6 +357,11 @@ export const measureList2027: MeasureMetaData[] = [
     type: "C",
     measure: "WCC-CH",
     measureType: MeasureType.MANDATORY,
+    stratificationRequired: [
+      CoreSetAbbr.CCS,
+      CoreSetAbbr.CCSC,
+      CoreSetAbbr.CCSM,
+    ],
   },
   {
     type: "C",
