@@ -1,0 +1,8 @@
+{
+  "name": "tests",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6"
+  },
+  "packageManager": "yarn@4.12.0"
+}
