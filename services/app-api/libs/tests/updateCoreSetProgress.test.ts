@@ -1,37 +1,26 @@
-import { listMeasures } from "../../handlers/measures/get";
-import {
-  testEvent,
-  testCoreSet,
-  testMeasure,
-} from "../../test-util/testEvents";
+import { getMeasuresFromTable } from "../../storage/measures";
+import { testCoreSet, testMeasure } from "../../test-util/testEvents";
 import { MeasureStatuses } from "@qmr/shared";
 import { updateCoreSetProgress } from "../updateCoreProgress";
 
-jest.mock("../../handlers/measures/get", () => ({
-  __esModule: true,
-  listMeasures: jest.fn(),
+jest.mock("../../storage/measures", () => ({
+  getMeasuresFromTable: jest.fn(),
 }));
+const mockGetMeasures = jest.mocked(getMeasuresFromTable);
 
 describe("Test the Update Core Set Progress", () => {
   test("Test updateCoreSetProgress with length 0", async () => {
-    await updateCoreSetProgress([], testEvent, null);
+    await updateCoreSetProgress("CO", 2026, []);
     // No exception - we're all good here.
   });
 
   describe("Test the updateCoreSetProgress with length > 0", () => {
     test("Test measure.status === complete", async () => {
       const coreSet = JSON.parse(JSON.stringify(testCoreSet));
-      (listMeasures as jest.Mock).mockReturnValue({
-        body: JSON.stringify({
-          Items: [
-            {
-              ...testMeasure,
-              status: MeasureStatuses.Complete,
-            },
-          ],
-        }),
-      });
-      await updateCoreSetProgress([coreSet], testEvent, null);
+      mockGetMeasures.mockResolvedValue([
+        { ...testMeasure, status: MeasureStatuses.Complete },
+      ]);
+      await updateCoreSetProgress("CO", 2026, [coreSet]);
       expect(coreSet).toEqual(
         expect.objectContaining({
           progress: {
@@ -44,17 +33,10 @@ describe("Test the Update Core Set Progress", () => {
 
     test("Test measure.status !== complete", async () => {
       const coreSet = JSON.parse(JSON.stringify(testCoreSet));
-      (listMeasures as jest.Mock).mockReturnValue({
-        body: JSON.stringify({
-          Items: [
-            {
-              ...testMeasure,
-              status: MeasureStatuses.Incomplete,
-            },
-          ],
-        }),
-      });
-      await updateCoreSetProgress([coreSet], testEvent, null);
+      mockGetMeasures.mockResolvedValue([
+        { ...testMeasure, status: MeasureStatuses.Incomplete },
+      ]);
+      await updateCoreSetProgress("CO", 2026, [coreSet]);
 
       expect(coreSet).toEqual(
         expect.objectContaining({
@@ -68,10 +50,8 @@ describe("Test the Update Core Set Progress", () => {
 
     test("Test coreSet exists but no associated measures", async () => {
       const coreSet = JSON.parse(JSON.stringify(testCoreSet));
-      (listMeasures as jest.Mock).mockReturnValue({
-        body: JSON.stringify({}),
-      });
-      await updateCoreSetProgress([coreSet], testEvent, null);
+      mockGetMeasures.mockResolvedValue([]);
+      await updateCoreSetProgress("CO", 2026, [coreSet]);
       expect(coreSet).toEqual(
         expect.objectContaining({
           progress: {
