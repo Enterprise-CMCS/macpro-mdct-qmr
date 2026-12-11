@@ -1,16 +1,17 @@
-import { CoreSet, Measure, MeasureStatuses } from "@qmr/shared";
-import { APIGatewayProxyEvent } from "../types";
-import { listMeasures } from "../handlers/measures/get";
+import { CoreSet, MeasureStatuses } from "@qmr/shared";
+import { getMeasuresFromTable } from "../storage/measures";
 
 export const updateCoreSetProgress = async (
-  coreSets: CoreSet[],
-  event: APIGatewayProxyEvent,
-  context: any
+  state: string,
+  year: number,
+  coreSets: CoreSet[]
 ) => {
   for (const coreSet of coreSets) {
-    event.pathParameters!.coreSet = coreSet.coreSet;
-    const measuresResponse = await listMeasures(event, context);
-    const measuresList: Measure[] = JSON.parse(measuresResponse.body).Items;
+    const measuresList = await getMeasuresFromTable({
+      state,
+      year,
+      coreSet: coreSet.coreSet,
+    });
 
     const completedAmount = measuresList?.filter(
       (measure) =>

@@ -1,7 +1,6 @@
 import handler from "../../libs/handler-lib";
-import { putCoreSetToTable } from "../../storage/coreSets";
+import { getCoreSetFromTable, putCoreSetToTable } from "../../storage/coreSets";
 import { putMeasureToTable } from "../../storage/measures";
-import { getCoreSet } from "./get";
 import { measures } from "../dynamoUtils/measureList";
 import type { MeasureMetaData } from "../../types";
 import { CoreSetIdentifier, MeasureStatuses, UserRoles } from "@qmr/shared";
@@ -12,7 +11,7 @@ import {
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseCoreSetParameters } from "../../utils/parseParameters";
 
-export const createCoreSet = handler(async (event, context) => {
+export const createCoreSet = handler(async (event, _context) => {
   const { allParamsValid, state, year, coreSet } =
     parseCoreSetParameters(event);
   if (!allParamsValid) {
@@ -32,19 +31,41 @@ export const createCoreSet = handler(async (event, context) => {
       };
     }
   } // if not state user, can safely assume admin type user due to baseline handler protections
-  const type = coreSet!.substring(0, 1);
 
-  const coreSetQuery = await getCoreSet(event, context);
-  // getCoreSet returns an empty body when the core set does not exist so we have to account for this
-  const coreSetExists = !!coreSetQuery.body;
+  const existingCoreSet = await getCoreSetFromTable({ state, year, coreSet });
 
-  if (coreSetExists) {
+  if (existingCoreSet) {
     return {
-      status: StatusCodes.BAD_REQUEST,
+      status: StatusCodes.CONFLICT,
       body: Errors.CORESET_ALREADY_EXISTS,
     };
   }
 
+  await createCoreSetAndMeasures(
+    state,
+    year,
+    coreSet,
+    event.headers["cognito-identity-id"]
+  );
+
+  return { status: StatusCodes.SUCCESS };
+});
+
+/**
+ * Helper method. Create the core set, and all its measures.
+ *
+ * DO NOT call this unless you have already performed:
+ * 1. Parameter validation.
+ * 2. Permissions validation.
+ * 3. A check to ensure the core set doesn't already exist.
+ */
+export const createCoreSetAndMeasures = async (
+  state: string,
+  year: number,
+  coreSet: CoreSetIdentifier,
+  userIdentityId: string | undefined
+) => {
+  const type = coreSet!.substring(0, 1);
   await createDependentMeasures(state, year, coreSet, type);
 
   // filter out qualifier and account for autocomplete measures on creation
@@ -70,15 +91,14 @@ export const createCoreSet = handler(async (event, context) => {
     coreSet,
     createdAt: Date.now(),
     lastAltered: Date.now(),
-    lastAlteredBy: event.headers["cognito-identity-id"],
+    lastAlteredBy: userIdentityId,
     progress: {
       numAvailable: measuresLengthWithoutQualifiers,
       numComplete: autoCompletedMeasures,
     },
     submitted: false,
   });
-  return { status: StatusCodes.SUCCESS };
-});
+};
 
 const createDependentMeasures = async (
   state: string,

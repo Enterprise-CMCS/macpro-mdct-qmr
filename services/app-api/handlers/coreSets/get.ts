@@ -4,20 +4,20 @@ import {
   getCoreSetsFromTable,
 } from "../../storage/coreSets";
 import { updateCoreSetProgress } from "../../libs/updateCoreProgress";
-import { createCoreSet } from "./create";
+import { createCoreSetAndMeasures } from "./create";
 import {
   hasRolePermissions,
   hasStatePermissions,
 } from "../../libs/authorization";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
-import { CoreSet, UserRoles } from "@qmr/shared";
+import { CoreSetIdentifier, UserRoles } from "@qmr/shared";
 import { CoreSetField, coreSets } from "../../libs/coreSetByYearPreloaded";
 import {
   parseStateAndYearParameters,
   parseCoreSetParameters,
 } from "../../utils/parseParameters";
 
-export const getAllCoreSets = handler(async (event, context) => {
+export const getAllCoreSets = handler(async (event, _context) => {
   const { allParamsValid, state, year } = parseStateAndYearParameters(event);
   if (!allParamsValid) {
     return {
@@ -46,7 +46,7 @@ export const getAllCoreSets = handler(async (event, context) => {
 
   // Find all the coresets that exist in coreSetsByYear but do not exist in the db
   const missingCoreSets = coreSetsByYear.filter((coreSet) => {
-    const matchedCoreSet = results.find((existingCoreSet: CoreSet) =>
+    const matchedCoreSet = results.find((existingCoreSet) =>
       coreSet.abbr.includes(existingCoreSet.coreSet)
     );
     return (
@@ -59,31 +59,20 @@ export const getAllCoreSets = handler(async (event, context) => {
   if (missingCoreSets.length > 0) {
     for (const coreSet of missingCoreSets) {
       for (const abbr of coreSet.abbr) {
-        let createCoreSetEvent = {
-          ...event,
-          pathParameters: {
-            ...event.pathParameters,
-            coreSet: abbr,
-          },
-        };
-        const createCoreSetResult = await createCoreSet(
-          createCoreSetEvent,
-          context
+        await createCoreSetAndMeasures(
+          state,
+          year,
+          // This case is safe because HHCS never has a .loaded array, so is never auto-created.
+          abbr as CoreSetIdentifier,
+          event.headers["cognito-identity-id"]
         );
-
-        if (createCoreSetResult.statusCode !== 200) {
-          return {
-            status: StatusCodes.SERVER_ERROR,
-            body: "Creation failed",
-          };
-        }
       }
     }
     results = await getCoreSetsFromTable({ state, year });
   }
 
   // Update the progress measure numComplete
-  await updateCoreSetProgress(results, event, context);
+  await updateCoreSetProgress(state, year, results);
 
   return {
     status: StatusCodes.SUCCESS,
