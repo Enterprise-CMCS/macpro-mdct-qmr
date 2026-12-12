@@ -11,45 +11,44 @@ import {
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseCoreSetParameters } from "../../utils/parseParameters";
 
-export const createCoreSet = handler(async (event, _context) => {
-  const { allParamsValid, state, year, coreSet } =
-    parseCoreSetParameters(event);
-  if (!allParamsValid) {
-    return {
-      status: StatusCodes.BAD_REQUEST,
-      body: Errors.NO_KEY,
-    };
-  }
-  // action limited to any admin type user and state users from corresponding state
-  const isStateUser = hasRolePermissions(event, [UserRoles.STATE_USER]);
-  if (isStateUser) {
-    const isFromCorrespondingState = hasStatePermissions(event);
-    if (!isFromCorrespondingState) {
+export const createCoreSet = handler(
+  parseCoreSetParameters,
+  async (request) => {
+    const { state, year, coreSet } = request.parameters;
+
+    // action limited to any admin type user and state users from corresponding state
+    const isStateUser = hasRolePermissions(request.user, [
+      UserRoles.STATE_USER,
+    ]);
+    if (isStateUser) {
+      const isFromCorrespondingState = hasStatePermissions(request.user, state);
+      if (!isFromCorrespondingState) {
+        return {
+          status: StatusCodes.UNAUTHORIZED,
+          body: Errors.UNAUTHORIZED,
+        };
+      }
+    } // if not state user, can safely assume admin type user due to baseline handler protections
+
+    const existingCoreSet = await getCoreSetFromTable({ state, year, coreSet });
+
+    if (existingCoreSet) {
       return {
-        status: StatusCodes.UNAUTHORIZED,
-        body: Errors.UNAUTHORIZED,
+        status: StatusCodes.CONFLICT,
+        body: Errors.CORESET_ALREADY_EXISTS,
       };
     }
-  } // if not state user, can safely assume admin type user due to baseline handler protections
 
-  const existingCoreSet = await getCoreSetFromTable({ state, year, coreSet });
+    await createCoreSetAndMeasures(
+      state,
+      year,
+      coreSet,
+      request.user.identityId
+    );
 
-  if (existingCoreSet) {
-    return {
-      status: StatusCodes.CONFLICT,
-      body: Errors.CORESET_ALREADY_EXISTS,
-    };
+    return { status: StatusCodes.SUCCESS };
   }
-
-  await createCoreSetAndMeasures(
-    state,
-    year,
-    coreSet,
-    event.headers["cognito-identity-id"]
-  );
-
-  return { status: StatusCodes.SUCCESS };
-});
+);
 
 /**
  * Helper method. Create the core set, and all its measures.

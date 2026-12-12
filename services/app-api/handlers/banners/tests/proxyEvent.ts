@@ -1,4 +1,4 @@
-import { APIGatewayProxyEvent, EventParameters } from "../../../types";
+import { APIGatewayProxyEvent } from "../../../types";
 
 export const testBanner = {
   title: "test banner",
@@ -10,17 +10,7 @@ export const testBanner = {
 
 export const proxyEvent: APIGatewayProxyEvent = {
   body: "{}",
-  headers: { "x-api-key": "test" } as EventParameters,
-  httpMethod: "GET",
-  isBase64Encoded: false,
-  multiValueHeaders: {} as EventParameters,
-  multiValueQueryStringParameters: {} as EventParameters,
-  path: "",
-  pathParameters: { bannerId: "admin-banner-id" } as EventParameters,
-  resource: "",
-  stageVariables: null,
-  queryStringParameters: { bannerId: "testKey" } as EventParameters,
-  requestContext: {
-    /* nope */
-  },
+  headers: { "x-api-key": "test" },
+  pathParameters: { bannerId: "admin-banner-id" },
+  queryStringParameters: { bannerId: "testKey" },
 };

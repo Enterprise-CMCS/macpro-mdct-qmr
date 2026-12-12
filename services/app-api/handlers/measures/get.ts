@@ -11,23 +11,18 @@ import {
 import { Measure, UserRoles } from "@qmr/shared";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import {
+  emptyParser,
   parseCoreSetParameters,
   parseMeasureParameters,
 } from "../../utils/parseParameters";
 
-export const listMeasures = handler(async (event, _context) => {
-  const { allParamsValid, state, year, coreSet } =
-    parseCoreSetParameters(event);
-  if (!allParamsValid) {
-    return {
-      status: StatusCodes.BAD_REQUEST,
-      body: Errors.NO_KEY,
-    };
-  }
+export const listMeasures = handler(parseCoreSetParameters, async (request) => {
+  const { state, year, coreSet } = request.parameters;
+
   // action limited to any admin type user and state users from corresponding state
-  const isStateUser = hasRolePermissions(event, [UserRoles.STATE_USER]);
+  const isStateUser = hasRolePermissions(request.user, [UserRoles.STATE_USER]);
   if (isStateUser) {
-    const isFromCorrespondingState = hasStatePermissions(event);
+    const isFromCorrespondingState = hasStatePermissions(request.user, state);
     if (!isFromCorrespondingState) {
       return {
         status: StatusCodes.UNAUTHORIZED,
@@ -55,19 +50,13 @@ export const listMeasures = handler(async (event, _context) => {
   };
 });
 
-export const getMeasure = handler(async (event, _context) => {
-  const { allParamsValid, state, year, coreSet, measure } =
-    parseMeasureParameters(event);
-  if (!allParamsValid) {
-    return {
-      status: StatusCodes.BAD_REQUEST,
-      body: Errors.NO_KEY,
-    };
-  }
+export const getMeasure = handler(parseMeasureParameters, async (request) => {
+  const { state, year, coreSet, measure } = request.parameters;
+
   // action limited to any admin type user and state users from corresponding state
-  const isStateUser = hasRolePermissions(event, [UserRoles.STATE_USER]);
+  const isStateUser = hasRolePermissions(request.user, [UserRoles.STATE_USER]);
   if (isStateUser) {
-    const isFromCorrespondingState = hasStatePermissions(event);
+    const isFromCorrespondingState = hasStatePermissions(request.user, state);
     if (!isFromCorrespondingState) {
       return {
         status: StatusCodes.UNAUTHORIZED,
@@ -104,7 +93,7 @@ export const getMeasure = handler(async (event, _context) => {
   };
 });
 
-export const getReportingYears = handler(async () => {
+export const getReportingYears = handler(emptyParser, async () => {
   const reportingYears = Object.keys(measures);
   return {
     status: StatusCodes.SUCCESS,
@@ -112,7 +101,7 @@ export const getReportingYears = handler(async () => {
   };
 });
 
-export const getMeasureListInfo = handler(async () => {
+export const getMeasureListInfo = handler(emptyParser, async () => {
   return {
     status: StatusCodes.SUCCESS,
     body: measures,

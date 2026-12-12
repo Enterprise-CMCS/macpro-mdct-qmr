@@ -4,25 +4,16 @@ import {
   updateCoreSetInTable,
 } from "../../storage/coreSets";
 import { updateMeasureInTable } from "../../storage/measures";
-import {
-  getUserNameFromJwt,
-  hasStatePermissions,
-} from "../../libs/authorization";
+import { hasStatePermissions } from "../../libs/authorization";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseMeasureParameters } from "../../utils/parseParameters";
 import { calculateAndPutRate } from "../rate/rateCalculations";
 
-export const editMeasure = handler(async (event, _context) => {
-  const { allParamsValid, state, year, coreSet, measure } =
-    parseMeasureParameters(event);
-  if (!allParamsValid) {
-    return {
-      status: StatusCodes.BAD_REQUEST,
-      body: Errors.NO_KEY,
-    };
-  }
+export const editMeasure = handler(parseMeasureParameters, async (request) => {
+  const { state, year, coreSet, measure } = request.parameters;
+
   // action limited to state users from corresponding state
-  if (!hasStatePermissions(event)) {
+  if (!hasStatePermissions(request.user, state)) {
     return {
       status: StatusCodes.UNAUTHORIZED,
       body: Errors.UNAUTHORIZED,
@@ -35,10 +26,10 @@ export const editMeasure = handler(async (event, _context) => {
     reporting = null,
     description,
     detailedDescription,
-  } = JSON.parse(event!.body!);
+  } = request.body as any;
 
   const lastAltered = Date.now();
-  const lastAlteredBy = getUserNameFromJwt(event);
+  const lastAlteredBy = request.user.fullName;
 
   const descriptionParams =
     description && detailedDescription

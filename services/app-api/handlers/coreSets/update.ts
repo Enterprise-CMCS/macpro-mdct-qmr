@@ -1,38 +1,28 @@
 import handler from "../../libs/handler-lib";
 import { updateCoreSetInTable } from "../../storage/coreSets";
-import {
-  getUserNameFromJwt,
-  hasStatePermissions,
-} from "../../libs/authorization";
+import { hasStatePermissions } from "../../libs/authorization";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseCoreSetParameters } from "../../utils/parseParameters";
 
-export const editCoreSet = handler(async (event, _context) => {
-  const { allParamsValid, year, state, coreSet } =
-    parseCoreSetParameters(event);
-  if (!allParamsValid) {
-    return {
-      status: StatusCodes.BAD_REQUEST,
-      body: Errors.NO_KEY,
-    };
-  }
+export const editCoreSet = handler(parseCoreSetParameters, async (request) => {
+  const { year, state, coreSet } = request.parameters;
+
   // action limited to state users from corresponding state
-  if (!hasStatePermissions(event)) {
+  if (!hasStatePermissions(request.user, state)) {
     return {
       status: StatusCodes.UNAUTHORIZED,
       body: Errors.UNAUTHORIZED,
     };
   }
 
-  const { submitted, status } = JSON.parse(event!.body!);
-  const lastAlteredBy = getUserNameFromJwt(event);
+  const { submitted, status } = request.body as any;
   await updateCoreSetInTable({
     compoundKey: `${state}${year}`,
     coreSet,
     submitted,
     status,
     lastAltered: Date.now(),
-    lastAlteredBy,
+    lastAlteredBy: request.user.fullName,
   });
   return { status: StatusCodes.SUCCESS };
 });
