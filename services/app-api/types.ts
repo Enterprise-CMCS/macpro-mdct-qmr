@@ -3,8 +3,9 @@ import {
   CoreSetIdentifier,
   MandatoryTag,
   MeasureIdentifier,
+  UserRoles,
 } from "@qmr/shared";
-import { states } from "./utils/constants/constants";
+import { states, StatusCodes } from "./utils/constants/constants";
 
 export interface MeasureMetaData {
   type: "A" | "C" | "H";
@@ -24,28 +25,70 @@ export interface RateParameters {
   measure: MeasureIdentifier;
 }
 
+export interface User {
+  role: UserRoles;
+  fullName: string;
+  state: (typeof states)[number] | undefined;
+  /** Extracted from event header "cognito-identity-id" */
+  identityId: string | undefined;
+}
+
 /**
- * Abridged copy of the type used by `aws-lambda@1.0.7` (from `@types/aws-lambda@8.10.88`)
- * We only use this one type from the package, and we use only a subset of the
- * properties. Since `aws-lambda` depends on `aws-sdk` (that is, SDK v2),
- * we can save ourselves a big dependency with this small redundancy.
+ * Abridged definition of the type receieved by our lambdas in AWS.
+ * We use only a handful of these properties.
+ *
+ * For official documentation, see https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html#apigateway-example-event
+ *
+ * For more details, see https://github.com/DefinitelyTyped/DefinitelyTyped/blob/97a6cb3f8272fe9915c2152c964e607557906f30/types/aws-lambda/trigger/api-gateway-proxy.d.ts#L135-L148
  */
 export interface APIGatewayProxyEvent {
   body: string | null;
-  headers: EventParameters;
-  multiValueHeaders: EventParameters;
-  httpMethod: string;
-  isBase64Encoded: boolean;
-  path: string;
-  pathParameters: EventParameters | null;
-  queryStringParameters: EventParameters | null;
-  multiValueQueryStringParameters: EventParameters | null;
-  stageVariables: EventParameters | null;
-  /** The context is complicated, and we don't (as of 2023) use it at all. */
-  requestContext: any;
-  resource: string;
+  headers: Record<string, string | undefined>;
+  pathParameters: Record<string, string | undefined> | null;
+  queryStringParameters: Record<string, string | undefined> | null;
+  /* This context is very complex; we won't reproduce the full type here. */
+  requestContext?: any;
 }
 
-export type EventParameters = Record<string, string | undefined>;
+/**
+ * Given an event, pull out all necessary parameters.
+ *
+ * Usually, these extract state and year from the event's pathParameters,
+ * but exact needs will vary from endpoint to endpoint.
+ *
+ * If parsing fails, parsers should log which parameter was missing or invalid.
+ *
+ * At this time none of our endpoints use queryParameters,
+ * but in theory those should be extracted & validated here as well.
+ */
+export type ParameterParser<TParams> = (
+  event: APIGatewayProxyEvent
+) => { allParamsValid: false } | ({ allParamsValid: true } & TParams);
+
+/**
+ * Represents a request that:
+ *   1. Was made by an authenticated user
+ *   2. Has valid values for all necessary parameters
+ *   3. Has a sanitized body (or none at all)
+ *
+ * This is a more refined object than `APIGatewayProxyEvent`,
+ * which makes no such guarantees.
+ */
+export interface AuthenticatedRequest<TParams> {
+  body: object | undefined;
+  user: User;
+  parameters: TParams;
+}
+
+/**
+ * Performs all the necessary operations for an API endpoint. This includes:
+ *   1. Checking user permissions
+ *   2. Validating the request body (if applicable)
+ *   3. Creating, reading, updating, and/or deleting appropriate resources
+ *   4. Returning an HTTP Response (complete with status and headers)
+ */
+export type HandlerLambda<TParams> = (
+  request: AuthenticatedRequest<TParams>
+) => Promise<{ status: StatusCodes; body?: object | string }>;
 
 export type State = (typeof states)[number];

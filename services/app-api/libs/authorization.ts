@@ -1,81 +1,17 @@
-import jwt_decode from "jwt-decode";
 import { UserRoles } from "@qmr/shared";
-import { APIGatewayProxyEvent } from "../types";
-import { logger } from "./debug-lib";
+import { User } from "../types";
 
-interface DecodedToken {
-  "custom:cms_roles": string;
-  "custom:cms_state"?: string;
-  given_name?: string;
-  family_name?: string;
-  identities?: [{ userId?: string }];
-  sub?: string;
-}
-
-export const hasRolePermissions = (
-  event: APIGatewayProxyEvent,
-  allowedRoles: UserRoles[]
-) => {
-  let hasPermissions = false;
-  if (event?.headers["x-api-key"]) {
-    // decode the idToken
-    const decoded = jwt_decode(event.headers["x-api-key"]) as DecodedToken;
-    logger.debug(`Requesting user has sub '${decoded.sub}'`);
-    const idmUserRoles = decoded["custom:cms_roles"];
-    const qmrUserRole = idmUserRoles
-      ?.split(",")
-      .find((role) => role.includes("mdctqmr")) as UserRoles;
-
-    // determine if role has permissions
-    if (allowedRoles.includes(qmrUserRole)) {
-      hasPermissions = true;
-    }
-  }
-  return hasPermissions;
+export const hasRolePermissions = (user: User, allowedRoles: UserRoles[]) => {
+  return allowedRoles.includes(user.role);
 };
 
-export const hasStatePermissions = (event: APIGatewayProxyEvent) => {
+export const hasStatePermissions = (user: User, requestState: string) => {
   let hasPermissions = false;
-  if (event?.headers["x-api-key"]) {
-    // decode the idToken
-    const decoded = jwt_decode(event.headers["x-api-key"]) as DecodedToken;
+  const isStateUser = user.role === UserRoles.STATE_USER;
 
-    // get user role
-    const idmUserRoles = decoded["custom:cms_roles"];
-    const qmrUserRole = idmUserRoles
-      ?.split(",")
-      .find((role) => role.includes("mdctqmr")) as UserRoles;
-    const isStateUser = qmrUserRole === UserRoles.STATE_USER;
-
-    // get passed state parameter
-    const requestState = event.pathParameters?.state;
-    if (requestState) {
-      // determine if user has state permissions
-      const userState = decoded["custom:cms_state"];
-      if (isStateUser && userState) {
-        hasPermissions = userState.toLowerCase() === requestState.toLowerCase();
-      }
-    }
+  if (requestState && isStateUser && user.state) {
+    hasPermissions = user.state.toLowerCase() === requestState.toLowerCase();
   }
 
   return hasPermissions;
-};
-
-export const getUserNameFromJwt = (event: APIGatewayProxyEvent) => {
-  let userName = "branchUser";
-  if (!event?.headers || !event.headers["x-api-key"]) return userName;
-
-  const decoded = jwt_decode(event.headers["x-api-key"]) as DecodedToken;
-
-  if (decoded["given_name"] && decoded["family_name"]) {
-    userName = `${decoded["given_name"]} ${decoded["family_name"]}`;
-    return userName;
-  }
-
-  if (decoded.identities && decoded.identities[0]?.userId) {
-    userName = decoded.identities[0].userId;
-    return userName;
-  }
-
-  return userName;
 };

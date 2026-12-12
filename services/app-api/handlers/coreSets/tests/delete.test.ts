@@ -4,6 +4,10 @@ import { testEvent, testMeasure } from "../../../test-util/testEvents";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
 import { CoreSetAbbr } from "@qmr/shared";
 
+jest.mock("../../../libs/authentication", () => ({
+  getUserFromEvent: jest.fn().mockResolvedValue({}),
+}));
+
 jest.mock("../../../libs/dynamodb-lib", () => ({
   delete: jest.fn(),
   queryAll: jest.fn(),
@@ -36,9 +40,9 @@ describe("Testing Delete Core Set Functions", () => {
   test("Test deleteCoreSet with missing path params", async () => {
     mockHasStatePermissions.mockImplementation(() => false);
     event.pathParameters = null;
-    const res = await deleteCoreSet(event, null);
+    const res = await deleteCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test deleteCoreSet with invalid path params", async () => {
@@ -48,14 +52,14 @@ describe("Testing Delete Core Set Functions", () => {
       year: "2021",
       coreSet: "BCS", // invalid coreset
     };
-    const res = await deleteCoreSet(event, null);
+    const res = await deleteCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test unauthorized user attempt (incorrect state)", async () => {
     mockHasStatePermissions.mockImplementation(() => false);
-    const res = await deleteCoreSet(event, null);
+    const res = await deleteCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
@@ -67,7 +71,7 @@ describe("Testing Delete Core Set Functions", () => {
       testMeasure,
     ]);
 
-    const res = await deleteCoreSet(event, null);
+    const res = await deleteCoreSet(event);
 
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(res.body).toBeUndefined();
@@ -78,7 +82,7 @@ describe("Testing Delete Core Set Functions", () => {
   test("Test deleteCoreSet with no associated measures", async () => {
     (db.queryAll as jest.Mock).mockReturnValue([]);
 
-    const res = await deleteCoreSet(event, null);
+    const res = await deleteCoreSet(event);
 
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(res.body).toBeUndefined();

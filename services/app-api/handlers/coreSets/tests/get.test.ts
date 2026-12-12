@@ -10,6 +10,10 @@ import { getMeasuresFromTable } from "../../../storage/measures";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
 import { hasStatePermissions } from "../../../libs/authorization";
 
+jest.mock("../../../libs/authentication", () => ({
+  getUserFromEvent: jest.fn().mockResolvedValue({}),
+}));
+
 jest.mock("../../../storage/coreSets", () => ({
   getCoreSetFromTable: jest.fn(),
   getCoreSetsFromTable: jest.fn().mockResolvedValue([]),
@@ -49,35 +53,35 @@ describe("Test Get Core Set Functions", () => {
 
   test("Test getCoreSet unauthorized user attempt (incorrect state)", async () => {
     jest.mocked(hasStatePermissions).mockReturnValueOnce(false);
-    const res = await getCoreSet(event, null);
+    const res = await getCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
   test("Test getCoreSet with missing path params", async () => {
     const noParamEvent = { ...event, pathParameters: null };
-    const res = await getCoreSet(noParamEvent, null);
+    const res = await getCoreSet(noParamEvent);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test getCoreSet with invalid path params", async () => {
     const badParamEvent = structuredClone(event);
     badParamEvent.pathParameters.coreSet = "THC" as any; // invalid coreset;
-    const res = await getCoreSet(badParamEvent, null);
+    const res = await getCoreSet(badParamEvent);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test getCoreSet", async () => {
     jest.mocked(getCoreSetFromTable).mockResolvedValueOnce(coreSet);
-    const res = await getCoreSet(event, null);
+    const res = await getCoreSet(event);
     expect(JSON.parse(res.body)).toEqual(coreSet);
   });
 
   test("Test getAllCoreSets unauthorized user attempt (incorrect state)", async () => {
     jest.mocked(hasStatePermissions).mockReturnValueOnce(false);
-    const res = await getAllCoreSets(event, null);
+    const res = await getAllCoreSets(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
@@ -87,7 +91,7 @@ describe("Test Get Core Set Functions", () => {
     mockEvent.pathParameters.state = "AL";
     mockEvent.pathParameters.year = "2023";
     jest.mocked(getCoreSetsFromTable).mockResolvedValueOnce([]);
-    const res = await getAllCoreSets(mockEvent, null);
+    const res = await getAllCoreSets(mockEvent);
     expect(putCoreSetToTable).toHaveBeenCalledWith(
       expect.objectContaining({ coreSet: CoreSetAbbr.ACS })
     );
@@ -102,7 +106,7 @@ describe("Test Get Core Set Functions", () => {
     mockEvent.pathParameters.state = "AL";
     mockEvent.pathParameters.year = "2024";
     jest.mocked(getCoreSetsFromTable).mockResolvedValueOnce([]);
-    const res = await getAllCoreSets(mockEvent, null);
+    const res = await getAllCoreSets(mockEvent);
     expect(putCoreSetToTable).not.toHaveBeenCalledWith(
       expect.objectContaining({ coreSet: CoreSetAbbr.ACS })
     );
@@ -124,7 +128,7 @@ describe("Test Get Core Set Functions", () => {
       .mockResolvedValueOnce([{ status: MeasureStatuses.Complete } as Measure])
       .mockResolvedValueOnce([{ status: MeasureStatuses.Complete } as Measure]);
 
-    const res = await getAllCoreSets(event, null);
+    const res = await getAllCoreSets(event);
     expect(res.statusCode).toBe(200);
     expect(getCoreSetsFromTable).toHaveBeenCalledTimes(1);
     expect(getMeasuresFromTable).toHaveBeenCalledTimes(2);
