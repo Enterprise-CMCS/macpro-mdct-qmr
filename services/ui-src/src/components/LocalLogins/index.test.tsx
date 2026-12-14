@@ -34,26 +34,26 @@ describe("Test LocalLogins", () => {
     expect(screen.getByRole("heading", { name: "Email" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Password" })).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Login With Cognito" })
+      screen.getByRole("button", { name: "Log In With Cognito" })
     ).toBeVisible();
   });
 
   it("Test login with cognito", async () => {
     mockSignIn.mockResolvedValue({});
-    const { container } = render(
+    render(
       <LocalLogins
         loginWithIDM={function (): void {
           throw new Error("Function not implemented.");
         }}
       />
     );
-    const emailField = container.querySelector(`input[name="email"]`);
-    const passwordField = container.querySelector(`input[name="password"]`);
+    const emailField = screen.getByRole("textbox", { name: "Email" });
+    const passwordField = screen.getByLabelText("Password");
     if (emailField) await userEvent.type(emailField, "mail@mail.com");
     if (passwordField) await userEvent.type(passwordField, "!@#$%");
 
     await userEvent.click(
-      screen.getByRole("button", { name: "Login With Cognito" })
+      screen.getByRole("button", { name: "Log In With Cognito" })
     );
     expect(mockSignIn).toHaveBeenCalledWith({
       username: "mail@mail.com",
@@ -68,7 +68,7 @@ describe("Test LocalLogins", () => {
     mockSignIn.mockResolvedValueOnce({});
 
     render(<LocalLogins loginWithIDM={jest.fn()} />);
-    const button = screen.getByRole("button", { name: "Login With Cognito" });
+    const button = screen.getByRole("button", { name: "Log In With Cognito" });
 
     await userEvent.click(button);
     expect(await screen.findByRole("alert")).toHaveTextContent(

@@ -56,6 +56,7 @@ const ldClientId = config.REACT_APP_LD_SDK_CLIENT;
       streamUrl: "https://clientstream.launchdarkly.us",
       eventsUrl: "https://events.launchdarkly.us",
     },
+    timeout: 20, // seconds
     deferInitialization: false,
   });
 
