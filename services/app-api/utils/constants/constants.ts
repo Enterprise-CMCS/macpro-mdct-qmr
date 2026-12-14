@@ -12,17 +12,6 @@ export enum Errors {
   CORESET_ALREADY_EXISTS = "Failure to create coreset. Coreset already exists.",
 }
 
-export enum StatusCodes {
-  SUCCESS = 200,
-  CREATED = 201,
-  BAD_REQUEST = 400,
-  UNAUTHENTICATED = 401,
-  UNAUTHORIZED = 403,
-  NOT_FOUND = 404,
-  CONFLICT = 409,
-  SERVER_ERROR = 500,
-}
-
 export const states = [
   "AL",
   "AK",

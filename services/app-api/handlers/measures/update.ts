@@ -5,18 +5,16 @@ import {
 } from "../../storage/coreSets";
 import { updateMeasureInTable } from "../../storage/measures";
 import { canWriteStateData } from "../../libs/authorization";
-import { Errors, StatusCodes } from "../../utils/constants/constants";
+import { Errors } from "../../utils/constants/constants";
 import { parseMeasureParameters } from "../../utils/parseParameters";
 import { calculateAndPutRate } from "../rate/rateCalculations";
+import { forbidden, ok } from "../../libs/response-lib";
 
 export const editMeasure = handler(parseMeasureParameters, async (request) => {
   const { state, year, coreSet, measure } = request.parameters;
 
   if (!canWriteStateData(request.user, state)) {
-    return {
-      status: StatusCodes.UNAUTHORIZED,
-      body: Errors.UNAUTHORIZED,
-    };
+    return forbidden(Errors.UNAUTHORIZED);
   }
 
   const {
@@ -81,5 +79,5 @@ export const editMeasure = handler(parseMeasureParameters, async (request) => {
     }
   }
 
-  return { status: StatusCodes.SUCCESS };
+  return ok();
 });

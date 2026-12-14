@@ -1,6 +1,7 @@
 import { getPDF } from "../pdf";
 import { testEvent } from "../../../test-util/testEvents";
-import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { Errors } from "../../../utils/constants/constants";
+import { StatusCodes } from "../../../libs/response-lib";
 import { gzipSync } from "node:zlib";
 
 jest.spyOn(console, "warn").mockImplementation();
@@ -77,7 +78,7 @@ describe("Test GetPDF handler", () => {
 
     const res = await getPDF(event);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -90,7 +91,7 @@ describe("Test GetPDF handler", () => {
 
     const res = await getPDF(event);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 

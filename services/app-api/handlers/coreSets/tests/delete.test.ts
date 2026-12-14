@@ -1,7 +1,8 @@
 import { deleteCoreSet } from "../delete";
 import db from "../../../libs/dynamodb-lib";
 import { testEvent, testMeasure } from "../../../test-util/testEvents";
-import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { Errors } from "../../../utils/constants/constants";
+import { StatusCodes } from "../../../libs/response-lib";
 import { CoreSetAbbr, UserRoles } from "@qmr/shared";
 import { getUserFromEvent } from "../../../libs/authentication";
 import { User } from "../../../types";
@@ -41,7 +42,7 @@ describe("Testing Delete Core Set Functions", () => {
   test("Test deleteCoreSet with missing path params", async () => {
     event.pathParameters = null;
     const res = await deleteCoreSet(event);
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -52,7 +53,7 @@ describe("Testing Delete Core Set Functions", () => {
       coreSet: "BCS", // invalid coreset
     };
     const res = await deleteCoreSet(event);
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -62,14 +63,14 @@ describe("Testing Delete Core Set Functions", () => {
       state: "CO",
     } as User);
     const res = await deleteCoreSet(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
   test("Test unauthorized user attempt (incorrect role)", async () => {
     mockGetUser.mockResolvedValueOnce({ role: UserRoles.ADMIN } as User);
     const res = await deleteCoreSet(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
@@ -82,7 +83,7 @@ describe("Testing Delete Core Set Functions", () => {
 
     const res = await deleteCoreSet(event);
 
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toBeUndefined();
     expect(db.queryAll).toHaveBeenCalled();
     expect(db.delete).toHaveBeenCalledTimes(4);
@@ -93,7 +94,7 @@ describe("Testing Delete Core Set Functions", () => {
 
     const res = await deleteCoreSet(event);
 
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toBeUndefined();
     expect(db.queryAll).toHaveBeenCalled();
     expect(db.delete).toHaveBeenCalled();

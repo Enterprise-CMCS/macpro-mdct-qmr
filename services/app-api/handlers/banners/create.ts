@@ -1,15 +1,13 @@
 import handler from "../../libs/handler-lib";
 import { putBannerToTable } from "../../storage/banners";
 import { Banner, UserRoles } from "@qmr/shared";
-import { Errors, StatusCodes } from "../../utils/constants/constants";
+import { Errors } from "../../utils/constants/constants";
 import { parseBannerParameters } from "../../utils/parseParameters";
+import { badRequest, created, forbidden } from "../../libs/response-lib";
 
 export const createBanner = handler(parseBannerParameters, async (request) => {
   if (request.user.role !== UserRoles.ADMIN) {
-    return {
-      status: StatusCodes.UNAUTHORIZED,
-      body: Errors.UNAUTHORIZED,
-    };
+    return forbidden(Errors.UNAUTHORIZED);
   }
 
   const payload = (request.body ?? {}) as Record<string, unknown>;
@@ -22,7 +20,7 @@ export const createBanner = handler(parseBannerParameters, async (request) => {
     !(title && description && startDate && endDate) ||
     (link !== undefined && typeof link !== "string")
   ) {
-    throw new Error(Errors.INVALID_DATA);
+    return badRequest(Errors.INVALID_DATA);
   }
 
   await putBannerToTable({
@@ -37,5 +35,5 @@ export const createBanner = handler(parseBannerParameters, async (request) => {
     lastAlteredBy: request.user.identityId,
   });
 
-  return { status: StatusCodes.CREATED };
+  return created();
 });

@@ -2,8 +2,9 @@ import handler from "../../libs/handler-lib";
 import { getMeasureFromTable, putMeasureToTable } from "../../storage/measures";
 import { canReadStateData } from "../../libs/authorization";
 import { MeasureStatuses } from "@qmr/shared";
-import { Errors, StatusCodes } from "../../utils/constants/constants";
+import { Errors } from "../../utils/constants/constants";
 import { parseMeasureParameters } from "../../utils/parseParameters";
+import { conflict, forbidden, ok } from "../../libs/response-lib";
 
 export const createMeasure = handler(
   parseMeasureParameters,
@@ -13,10 +14,7 @@ export const createMeasure = handler(
     // Generally, CMS and internal users are not allowed to write state data.
     // However, only read permissions are required for measure creation.
     if (!canReadStateData(request.user, state)) {
-      return {
-        status: StatusCodes.UNAUTHORIZED,
-        body: Errors.UNAUTHORIZED,
-      };
+      return forbidden(Errors.UNAUTHORIZED);
     }
 
     const existing = await getMeasureFromTable({
@@ -26,10 +24,7 @@ export const createMeasure = handler(
       measure,
     });
     if (existing && !existing.placeholder && existing.userCreated) {
-      return {
-        status: StatusCodes.CONFLICT,
-        body: "Cannot overwrite existing measure",
-      };
+      return conflict("Cannot overwrite existing measure");
     }
 
     const body = request.body as any;
@@ -50,6 +45,6 @@ export const createMeasure = handler(
       placeholder: body.placeholder,
     });
 
-    return { status: StatusCodes.SUCCESS };
+    return ok();
   }
 );

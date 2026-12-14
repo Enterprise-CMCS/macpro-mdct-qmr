@@ -1,8 +1,9 @@
 import handler from "../../libs/handler-lib";
 import { deleteMeasureFromTable } from "../../storage/measures";
 import { canWriteStateData } from "../../libs/authorization";
-import { Errors, StatusCodes } from "../../utils/constants/constants";
+import { Errors } from "../../utils/constants/constants";
 import { parseMeasureParameters } from "../../utils/parseParameters";
+import { forbidden, ok } from "../../libs/response-lib";
 
 export const deleteMeasure = handler(
   parseMeasureParameters,
@@ -10,10 +11,7 @@ export const deleteMeasure = handler(
     const { state, year, coreSet, measure } = request.parameters;
 
     if (!canWriteStateData(request.user, state)) {
-      return {
-        status: StatusCodes.UNAUTHORIZED,
-        body: Errors.UNAUTHORIZED,
-      };
+      return forbidden(Errors.UNAUTHORIZED);
     }
 
     await deleteMeasureFromTable({
@@ -23,6 +21,6 @@ export const deleteMeasure = handler(
       measure,
     });
 
-    return { status: StatusCodes.SUCCESS };
+    return ok();
   }
 );

@@ -13,7 +13,8 @@ import {
   putCoreSetToTable,
 } from "../../../storage/coreSets";
 import { getMeasuresFromTable } from "../../../storage/measures";
-import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { Errors } from "../../../utils/constants/constants";
+import { StatusCodes } from "../../../libs/response-lib";
 import { getUserFromEvent } from "../../../libs/authentication";
 import { User } from "../../../types";
 
@@ -64,14 +65,14 @@ describe("Test Get Core Set Functions", () => {
       state: "CO",
     } as User);
     const res = await getCoreSet(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
   test("Test getCoreSet with missing path params", async () => {
     const noParamEvent = { ...event, pathParameters: null };
     const res = await getCoreSet(noParamEvent);
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -79,14 +80,14 @@ describe("Test Get Core Set Functions", () => {
     const badParamEvent = structuredClone(event);
     badParamEvent.pathParameters.coreSet = "THC" as any; // invalid coreset;
     const res = await getCoreSet(badParamEvent);
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test getCoreSet", async () => {
     jest.mocked(getCoreSetFromTable).mockResolvedValueOnce(coreSet);
     const res = await getCoreSet(event);
-    expect(JSON.parse(res.body)).toEqual(coreSet);
+    expect(JSON.parse(res.body!)).toEqual(coreSet);
   });
 
   test("Test getAllCoreSets unauthorized user attempt", async () => {
@@ -95,7 +96,7 @@ describe("Test Get Core Set Functions", () => {
       state: "CO",
     } as User);
     const res = await getAllCoreSets(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
@@ -145,7 +146,7 @@ describe("Test Get Core Set Functions", () => {
     expect(res.statusCode).toBe(200);
     expect(getCoreSetsFromTable).toHaveBeenCalledTimes(1);
     expect(getMeasuresFromTable).toHaveBeenCalledTimes(2);
-    expect(JSON.parse(res.body)).toEqual({
+    expect(JSON.parse(res.body!)).toEqual({
       Items: [
         expect.objectContaining({
           coreSet: CoreSetAbbr.ACS,

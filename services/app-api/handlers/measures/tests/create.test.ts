@@ -1,6 +1,7 @@
 import { createMeasure } from "../create";
 import { testEvent } from "../../../test-util/testEvents";
-import { StatusCodes, Errors } from "../../../utils/constants/constants";
+import { Errors } from "../../../utils/constants/constants";
+import { StatusCodes } from "../../../libs/response-lib";
 import dynamodbLib from "../../../libs/dynamodb-lib";
 import { Measure, UserRoles } from "@qmr/shared";
 import { getUserFromEvent } from "../../../libs/authentication";
@@ -42,7 +43,7 @@ describe("Test Create Measure Handler", () => {
     } as User);
     const res = await createMeasure(event);
 
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
@@ -51,7 +52,7 @@ describe("Test Create Measure Handler", () => {
 
     const res = await createMeasure(event);
 
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toBeUndefined();
     expect(dynamodbLib.put).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -69,7 +70,7 @@ describe("Test Create Measure Handler", () => {
 
     const res = await createMeasure(event);
 
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toBeUndefined();
     expect(dynamodbLib.put).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -88,7 +89,7 @@ describe("Test Create Measure Handler", () => {
 
     const res = await createMeasure(event);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -102,7 +103,7 @@ describe("Test Create Measure Handler", () => {
 
     const res = await createMeasure(event);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -117,7 +118,7 @@ describe("Test Create Measure Handler", () => {
 
     const res = await createMeasure(event);
 
-    expect(res.statusCode).toBe(StatusCodes.CONFLICT);
+    expect(res.statusCode).toBe(StatusCodes.Conflict);
     expect(res.body).toContain("Cannot overwrite");
   });
 });

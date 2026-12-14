@@ -6,21 +6,19 @@ import {
 import { measures } from "../dynamoUtils/measureList";
 import { canReadStateData } from "../../libs/authorization";
 import { Measure } from "@qmr/shared";
-import { Errors, StatusCodes } from "../../utils/constants/constants";
+import { Errors } from "../../utils/constants/constants";
 import {
   emptyParser,
   parseCoreSetParameters,
   parseMeasureParameters,
 } from "../../utils/parseParameters";
+import { forbidden, ok } from "../../libs/response-lib";
 
 export const listMeasures = handler(parseCoreSetParameters, async (request) => {
   const { state, year, coreSet } = request.parameters;
 
   if (!canReadStateData(request.user, state)) {
-    return {
-      status: StatusCodes.UNAUTHORIZED,
-      body: Errors.UNAUTHORIZED,
-    };
+    return forbidden(Errors.UNAUTHORIZED);
   }
 
   const queriedMeasures = await getMeasuresFromTable({ state, year, coreSet });
@@ -35,22 +33,14 @@ export const listMeasures = handler(parseCoreSetParameters, async (request) => {
     v.stratificationRequired = measure?.stratificationRequired;
   }
 
-  return {
-    status: StatusCodes.SUCCESS,
-    body: {
-      Items: queriedMeasures,
-    },
-  };
+  return ok({ Items: queriedMeasures });
 });
 
 export const getMeasure = handler(parseMeasureParameters, async (request) => {
   const { state, year, coreSet, measure } = request.parameters;
 
   if (!canReadStateData(request.user, state)) {
-    return {
-      status: StatusCodes.UNAUTHORIZED,
-      body: Errors.UNAUTHORIZED,
-    };
+    return forbidden(Errors.UNAUTHORIZED);
   }
 
   const queryValue = await getMeasureFromTable({
@@ -75,23 +65,13 @@ export const getMeasure = handler(parseMeasureParameters, async (request) => {
     }
   }
 
-  return {
-    status: StatusCodes.SUCCESS,
-    body: queryValue,
-  };
+  return ok(queryValue);
 });
 
 export const getReportingYears = handler(emptyParser, async () => {
-  const reportingYears = Object.keys(measures);
-  return {
-    status: StatusCodes.SUCCESS,
-    body: reportingYears,
-  };
+  return ok(Object.keys(measures));
 });
 
 export const getMeasureListInfo = handler(emptyParser, async () => {
-  return {
-    status: StatusCodes.SUCCESS,
-    body: measures,
-  };
+  return ok(measures);
 });

@@ -5,7 +5,8 @@ import {
   MeasureIdentifier,
   UserRoles,
 } from "@qmr/shared";
-import { states, StatusCodes } from "./utils/constants/constants";
+import { states } from "./utils/constants/constants";
+import { HttpResponse } from "./libs/response-lib";
 
 export interface MeasureMetaData {
   type: "A" | "C" | "H";
@@ -89,6 +90,6 @@ export interface AuthenticatedRequest<TParams> {
  */
 export type HandlerLambda<TParams> = (
   request: AuthenticatedRequest<TParams>
-) => Promise<{ status: StatusCodes; body?: object | string }>;
+) => Promise<HttpResponse>;
 
 export type State = (typeof states)[number];
