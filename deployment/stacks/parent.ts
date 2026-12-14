@@ -60,9 +60,6 @@ export class ParentStack extends Stack {
 
     const { api, apiGatewayRestApiUrl, restApiId } = createApiGateway({
       ...commonProps,
-      // tables,
-      // vpc,
-      // kafkaAuthorizedSubnets,
     });
 
     if (isLocalStack) {

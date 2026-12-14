@@ -24,5 +24,4 @@ cdk.context.json
 services/ui-src/public/env-config.ts
 .vscode/settings.json
 services/*/coverage
-
 tests/e2e/.auth
