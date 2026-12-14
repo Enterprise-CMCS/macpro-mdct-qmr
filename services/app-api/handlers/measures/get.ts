@@ -4,11 +4,8 @@ import {
   getMeasuresFromTable,
 } from "../../storage/measures";
 import { measures } from "../dynamoUtils/measureList";
-import {
-  hasRolePermissions,
-  hasStatePermissions,
-} from "../../libs/authorization";
-import { Measure, UserRoles } from "@qmr/shared";
+import { canReadStateData } from "../../libs/authorization";
+import { Measure } from "@qmr/shared";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import {
   emptyParser,
@@ -19,17 +16,13 @@ import {
 export const listMeasures = handler(parseCoreSetParameters, async (request) => {
   const { state, year, coreSet } = request.parameters;
 
-  // action limited to any admin type user and state users from corresponding state
-  const isStateUser = hasRolePermissions(request.user, [UserRoles.STATE_USER]);
-  if (isStateUser) {
-    const isFromCorrespondingState = hasStatePermissions(request.user, state);
-    if (!isFromCorrespondingState) {
-      return {
-        status: StatusCodes.UNAUTHORIZED,
-        body: Errors.UNAUTHORIZED,
-      };
-    }
-  } // if not state user, can safely assume admin type user due to baseline handler protections
+  if (!canReadStateData(request.user, state)) {
+    return {
+      status: StatusCodes.UNAUTHORIZED,
+      body: Errors.UNAUTHORIZED,
+    };
+  }
+
   const queriedMeasures = await getMeasuresFromTable({ state, year, coreSet });
   for (let v of queriedMeasures) {
     const measure = measures[year as number]?.find(
@@ -53,17 +46,12 @@ export const listMeasures = handler(parseCoreSetParameters, async (request) => {
 export const getMeasure = handler(parseMeasureParameters, async (request) => {
   const { state, year, coreSet, measure } = request.parameters;
 
-  // action limited to any admin type user and state users from corresponding state
-  const isStateUser = hasRolePermissions(request.user, [UserRoles.STATE_USER]);
-  if (isStateUser) {
-    const isFromCorrespondingState = hasStatePermissions(request.user, state);
-    if (!isFromCorrespondingState) {
-      return {
-        status: StatusCodes.UNAUTHORIZED,
-        body: Errors.UNAUTHORIZED,
-      };
-    }
-  } // if not state user, can safely assume admin type user due to baseline handler protections
+  if (!canReadStateData(request.user, state)) {
+    return {
+      status: StatusCodes.UNAUTHORIZED,
+      body: Errors.UNAUTHORIZED,
+    };
+  }
 
   const queryValue = await getMeasureFromTable({
     state,

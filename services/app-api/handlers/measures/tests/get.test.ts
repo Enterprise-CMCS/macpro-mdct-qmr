@@ -9,9 +9,14 @@ import dbLib from "../../../libs/dynamodb-lib";
 
 import { testEvent } from "../../../test-util/testEvents";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { canReadStateData } from "../../../libs/authorization";
 
 jest.mock("../../../libs/authentication", () => ({
   getUserFromEvent: jest.fn().mockResolvedValue({}),
+}));
+
+jest.mock("../../../libs/authorization", () => ({
+  canReadStateData: jest.fn().mockReturnValue(true),
 }));
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
@@ -21,18 +26,10 @@ jest.mock("../../../libs/dynamodb-lib", () => ({
     .mockResolvedValue([{ measure: "CSQ" }, { measure: "LBW-CH" }]),
 }));
 
-const mockHasRolePermissions = jest.fn();
-const mockHasStatePermissions = jest.fn();
-jest.mock("../../../libs/authorization", () => ({
-  hasRolePermissions: () => mockHasRolePermissions(),
-  hasStatePermissions: () => mockHasStatePermissions(),
-}));
-
 const event = { ...testEvent };
 
 describe("Test Get Measure Handlers", () => {
   beforeEach(() => {
-    mockHasRolePermissions.mockImplementation(() => false);
     event.headers = { "cognito-identity-id": "test" };
     event.body = `{"data": {}, "description": "sample desc"}`;
     event.pathParameters = {
@@ -43,9 +40,8 @@ describe("Test Get Measure Handlers", () => {
     };
   });
 
-  test("Test getMeasure unauthorized user attempt (incorrect state)", async () => {
-    mockHasRolePermissions.mockImplementation(() => true);
-    mockHasStatePermissions.mockImplementation(() => false);
+  test("Test getMeasure unauthorized user attempt", async () => {
+    jest.mocked(canReadStateData).mockReturnValueOnce(false);
     const res = await getMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
@@ -85,9 +81,8 @@ describe("Test Get Measure Handlers", () => {
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
-  test("Test listMeasures unauthorized user attempt (incorrect state)", async () => {
-    mockHasRolePermissions.mockImplementation(() => true);
-    mockHasStatePermissions.mockImplementation(() => false);
+  test("Test listMeasures unauthorized user attempt", async () => {
+    jest.mocked(canReadStateData).mockReturnValueOnce(false);
     event.pathParameters = {
       state: "IN",
       year: "2022",

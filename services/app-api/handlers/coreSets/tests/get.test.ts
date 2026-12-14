@@ -8,7 +8,7 @@ import {
 } from "../../../storage/coreSets";
 import { getMeasuresFromTable } from "../../../storage/measures";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
-import { hasStatePermissions } from "../../../libs/authorization";
+import { canReadStateData } from "../../../libs/authorization";
 
 jest.mock("../../../libs/authentication", () => ({
   getUserFromEvent: jest.fn().mockResolvedValue({}),
@@ -26,8 +26,7 @@ jest.mock("../../../storage/measures", () => ({
 }));
 
 jest.mock("../../../libs/authorization", () => ({
-  hasRolePermissions: jest.fn().mockReturnValue(true),
-  hasStatePermissions: jest.fn().mockReturnValue(true),
+  canReadStateData: jest.fn().mockReturnValue(true),
 }));
 
 const event = {
@@ -51,8 +50,8 @@ describe("Test Get Core Set Functions", () => {
     jest.clearAllMocks();
   });
 
-  test("Test getCoreSet unauthorized user attempt (incorrect state)", async () => {
-    jest.mocked(hasStatePermissions).mockReturnValueOnce(false);
+  test("Test getCoreSet unauthorized user attempt", async () => {
+    jest.mocked(canReadStateData).mockReturnValueOnce(false);
     const res = await getCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
@@ -79,8 +78,8 @@ describe("Test Get Core Set Functions", () => {
     expect(JSON.parse(res.body)).toEqual(coreSet);
   });
 
-  test("Test getAllCoreSets unauthorized user attempt (incorrect state)", async () => {
-    jest.mocked(hasStatePermissions).mockReturnValueOnce(false);
+  test("Test getAllCoreSets unauthorized user attempt", async () => {
+    jest.mocked(canReadStateData).mockReturnValueOnce(false);
     const res = await getAllCoreSets(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);

@@ -3,9 +3,14 @@ import { testEvent } from "../../../test-util/testEvents";
 import { StatusCodes, Errors } from "../../../utils/constants/constants";
 import dynamodbLib from "../../../libs/dynamodb-lib";
 import { Measure } from "@qmr/shared";
+import { canReadStateData } from "../../../libs/authorization";
 
 jest.mock("../../../libs/authentication", () => ({
   getUserFromEvent: jest.fn().mockResolvedValue({ identityId: "mock-id" }),
+}));
+
+jest.mock("../../../libs/authorization", () => ({
+  canReadStateData: jest.fn().mockReturnValue(true),
 }));
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
@@ -13,18 +18,10 @@ jest.mock("../../../libs/dynamodb-lib", () => ({
   get: jest.fn().mockResolvedValue(undefined),
 }));
 
-const mockHasRolePermissions = jest.fn();
-const mockHasStatePermissions = jest.fn();
-jest.mock("../../../libs/authorization", () => ({
-  hasRolePermissions: () => mockHasRolePermissions(),
-  hasStatePermissions: () => mockHasStatePermissions(),
-}));
-
 const event = { ...testEvent };
 
 describe("Test Create Measure Handler", () => {
   beforeEach(() => {
-    mockHasRolePermissions.mockImplementation(() => false);
     event.headers = { "cognito-identity-id": "test" };
     event.body = `{"data": {}, "description": "sample desc"}`;
     event.pathParameters = {
@@ -35,9 +32,8 @@ describe("Test Create Measure Handler", () => {
     };
   });
 
-  test("Test unauthorized user attempt (incorrect state)", async () => {
-    mockHasRolePermissions.mockImplementation(() => true);
-    mockHasStatePermissions.mockImplementation(() => false);
+  test("Test unauthorized user attempt", async () => {
+    jest.mocked(canReadStateData).mockReturnValueOnce(false);
     const res = await createMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);

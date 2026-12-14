@@ -5,9 +5,14 @@ import { editMeasure } from "../update";
 import dbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
 import { StatusCodes, Errors } from "../../../utils/constants/constants";
+import { canWriteStateData } from "../../../libs/authorization";
 
 jest.mock("../../../libs/authentication", () => ({
   getUserFromEvent: jest.fn().mockResolvedValue({ fullName: "branchUser" }),
+}));
+
+jest.mock("../../../libs/authorization", () => ({
+  canWriteStateData: jest.fn().mockReturnValue(true),
 }));
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
@@ -18,18 +23,11 @@ jest.mock("../../../libs/dynamodb-lib", () => ({
   },
 }));
 
-const mockHasStatePermissions = jest.fn();
-jest.mock("../../../libs/authorization", () => ({
-  getUserNameFromJwt: jest.fn().mockReturnValue("branchUser"),
-  hasStatePermissions: () => mockHasStatePermissions(),
-}));
-
 const event = { ...testEvent };
 
 describe("Test Update Measure Handler", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockHasStatePermissions.mockImplementation(() => true);
     event.headers = { "cognito-identity-id": "test" };
     event.body = `{"data": {}, "status": "status"}`;
     event.pathParameters = {
@@ -40,16 +38,14 @@ describe("Test Update Measure Handler", () => {
     };
   });
 
-  test("Test unauthorized user attempt (incorrect state)", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
+  test("Test request with missing path params", async () => {
     event.pathParameters = null;
     const res = await editMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
-  test("Test unauthorized user attempt (incorrect state)", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
+  test("Test request with invalid path params", async () => {
     event.pathParameters = {
       state: "YA",
       year: "2020",
@@ -61,8 +57,8 @@ describe("Test Update Measure Handler", () => {
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
-  test("Test request with missing path params", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
+  test("Test unauthorized user attempt", async () => {
+    jest.mocked(canWriteStateData).mockReturnValueOnce(false);
     const res = await editMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);

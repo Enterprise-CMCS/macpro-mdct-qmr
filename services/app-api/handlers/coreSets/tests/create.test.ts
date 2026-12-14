@@ -3,7 +3,7 @@ import { testEvent } from "../../../test-util/testEvents";
 import { measures } from "../../dynamoUtils/measureList";
 import { CoreSet, CoreSetAbbr } from "@qmr/shared";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
-import { hasStatePermissions } from "../../../libs/authorization";
+import { canReadStateData } from "../../../libs/authorization";
 import {
   getCoreSetFromTable,
   putCoreSetToTable,
@@ -26,8 +26,7 @@ jest.mock("../../../storage/measures", () => ({
 }));
 
 jest.mock("../../../libs/authorization", () => ({
-  hasRolePermissions: jest.fn().mockReturnValue(true),
-  hasStatePermissions: jest.fn().mockReturnValue(true),
+  canReadStateData: jest.fn().mockReturnValue(true),
 }));
 
 const event = {
@@ -44,8 +43,8 @@ describe("Testing the Create CoreSet Functions", () => {
     jest.clearAllMocks();
   });
 
-  test("Test unauthorized user attempt (incorrect state)", async () => {
-    jest.mocked(hasStatePermissions).mockReturnValueOnce(false);
+  test("Test unauthorized user attempt", async () => {
+    jest.mocked(canReadStateData).mockReturnValueOnce(false);
     const res = await createCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);

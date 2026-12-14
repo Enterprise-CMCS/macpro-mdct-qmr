@@ -7,11 +7,8 @@ jest.mock("../../../libs/authentication", () => ({
   getUserFromEvent: jest.fn().mockResolvedValue({}),
 }));
 
-const mockHasRolePermissions = jest.fn();
-const mockHasStatePermissions = jest.fn();
 jest.mock("../../../libs/authorization", () => ({
-  hasRolePermissions: () => mockHasRolePermissions(),
-  hasStatePermissions: () => mockHasStatePermissions(),
+  canReadStateData: jest.fn().mockReturnValue(true),
 }));
 
 jest.mock("../../../libs/dynamodb-lib", () => ({

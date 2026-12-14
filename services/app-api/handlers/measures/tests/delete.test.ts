@@ -4,25 +4,24 @@ import { deleteMeasure } from "../delete";
 import dbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
 import { StatusCodes, Errors } from "../../../utils/constants/constants";
+import { canWriteStateData } from "../../../libs/authorization";
 
 jest.mock("../../../libs/authentication", () => ({
   getUserFromEvent: jest.fn().mockResolvedValue({}),
+}));
+
+jest.mock("../../../libs/authorization", () => ({
+  canWriteStateData: jest.fn().mockResolvedValue(true),
 }));
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
   delete: jest.fn(),
 }));
 
-const mockHasStatePermissions = jest.fn();
-jest.mock("../../../libs/authorization", () => ({
-  hasStatePermissions: () => mockHasStatePermissions(),
-}));
-
 const event = { ...testEvent };
 
 describe("Test Delete Measure Handler", () => {
   beforeEach(() => {
-    mockHasStatePermissions.mockImplementation(() => true);
     event.headers = { "cognito-identity-id": "test" };
     event.body = `{"data": {}, "description": "sample desc"}`;
     event.pathParameters = {
@@ -34,14 +33,13 @@ describe("Test Delete Measure Handler", () => {
   });
 
   test("Test unauthorized user attempt (incorrect state)", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
+    jest.mocked(canWriteStateData).mockReturnValueOnce(false);
     const res = await deleteMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
   test("Test missing params", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
     event.pathParameters = null;
     const res = await deleteMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
@@ -49,7 +47,6 @@ describe("Test Delete Measure Handler", () => {
   });
 
   test("Test invalid params", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
     event.pathParameters = {
       state: "YA",
       year: "2020",

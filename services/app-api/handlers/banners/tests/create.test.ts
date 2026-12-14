@@ -2,15 +2,18 @@ import { createBanner } from "../create";
 import { testBanner, proxyEvent } from "./proxyEvent";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
 import dynamoDb from "../../../libs/dynamodb-lib";
+import { UserRoles } from "@qmr/shared";
+import { getUserFromEvent } from "../../../libs/authentication";
+import { User } from "../../../types";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({ identityId: "admin-user" }),
+  getUserFromEvent: jest.fn(),
 }));
-
-const mockHasRolePermissions = jest.fn();
-jest.mock("../../../libs/authorization", () => ({
-  hasRolePermissions: () => mockHasRolePermissions(),
-}));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({
+  role: UserRoles.ADMIN,
+  identityId: "admin-user",
+} as User);
 
 const event = { ...proxyEvent, httpMethod: "PUT" };
 
@@ -21,14 +24,13 @@ jest.mock("../../../libs/dynamodb-lib", () => ({
 describe("Test createBanner API method", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockHasRolePermissions.mockImplementation(() => true);
     event.body = JSON.stringify(testBanner);
     event.headers = { ...proxyEvent.headers };
     event.pathParameters = { ...proxyEvent.pathParameters };
   });
 
   test("Test unauthorized user attempt", async () => {
-    mockHasRolePermissions.mockImplementation(() => false);
+    mockGetUser.mockResolvedValueOnce({ role: UserRoles.STATE_USER } as User);
     const res = await createBanner(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);

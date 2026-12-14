@@ -1,13 +1,11 @@
 import handler from "../../libs/handler-lib";
 import { putBannerToTable } from "../../storage/banners";
-import { hasRolePermissions } from "../../libs/authorization";
 import { Banner, UserRoles } from "@qmr/shared";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseBannerParameters } from "../../utils/parseParameters";
 
 export const createBanner = handler(parseBannerParameters, async (request) => {
-  // action limited to admin users
-  if (!hasRolePermissions(request.user, [UserRoles.ADMIN])) {
+  if (request.user.role !== UserRoles.ADMIN) {
     return {
       status: StatusCodes.UNAUTHORIZED,
       body: Errors.UNAUTHORIZED,

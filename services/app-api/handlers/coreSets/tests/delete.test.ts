@@ -3,19 +3,19 @@ import db from "../../../libs/dynamodb-lib";
 import { testEvent, testMeasure } from "../../../test-util/testEvents";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
 import { CoreSetAbbr } from "@qmr/shared";
+import { canWriteStateData } from "../../../libs/authorization";
 
 jest.mock("../../../libs/authentication", () => ({
   getUserFromEvent: jest.fn().mockResolvedValue({}),
 }));
 
+jest.mock("../../../libs/authorization", () => ({
+  canWriteStateData: jest.fn().mockReturnValue(true),
+}));
+
 jest.mock("../../../libs/dynamodb-lib", () => ({
   delete: jest.fn(),
   queryAll: jest.fn(),
-}));
-
-const mockHasStatePermissions = jest.fn();
-jest.mock("../../../libs/authorization", () => ({
-  hasStatePermissions: () => mockHasStatePermissions(),
 }));
 
 jest.mock("../../../libs/updateCoreProgress", () => ({
@@ -29,7 +29,6 @@ describe("Testing Delete Core Set Functions", () => {
   beforeEach(() => {
     (db.queryAll as jest.Mock).mockReset();
     (db.delete as jest.Mock).mockReset();
-    mockHasStatePermissions.mockImplementation(() => true);
     event.pathParameters = {
       state: "FL",
       year: "2021",
@@ -38,7 +37,6 @@ describe("Testing Delete Core Set Functions", () => {
   });
 
   test("Test deleteCoreSet with missing path params", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
     event.pathParameters = null;
     const res = await deleteCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
@@ -46,7 +44,6 @@ describe("Testing Delete Core Set Functions", () => {
   });
 
   test("Test deleteCoreSet with invalid path params", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
     event.pathParameters = {
       state: "FL",
       year: "2021",
@@ -58,7 +55,7 @@ describe("Testing Delete Core Set Functions", () => {
   });
 
   test("Test unauthorized user attempt (incorrect state)", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
+    jest.mocked(canWriteStateData).mockReturnValueOnce(false);
     const res = await deleteCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
