@@ -34,7 +34,7 @@ describe("Test LocalLogins", () => {
     expect(screen.getByRole("heading", { name: "Email" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Password" })).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Log In With Cognito" })
+      screen.getByRole("button", { name: "Login With Cognito" })
     ).toBeVisible();
   });
 
@@ -53,7 +53,7 @@ describe("Test LocalLogins", () => {
     if (passwordField) await userEvent.type(passwordField, "!@#$%");
 
     await userEvent.click(
-      screen.getByRole("button", { name: "Log In With Cognito" })
+      screen.getByRole("button", { name: "Login With Cognito" })
     );
     expect(mockSignIn).toHaveBeenCalledWith({
       username: "mail@mail.com",
@@ -68,7 +68,7 @@ describe("Test LocalLogins", () => {
     mockSignIn.mockResolvedValueOnce({});
 
     render(<LocalLogins loginWithIDM={jest.fn()} />);
-    const button = screen.getByRole("button", { name: "Log In With Cognito" });
+    const button = screen.getByRole("button", { name: "Login With Cognito" });
 
     await userEvent.click(button);
     expect(await screen.findByRole("alert")).toHaveTextContent(

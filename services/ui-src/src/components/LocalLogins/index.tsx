@@ -69,7 +69,7 @@ const LocalLogin = () => {
           data-cy="login-with-cognito-button"
           type="submit"
         >
-          Log In With Cognito
+          Login With Cognito
         </CUI.Button>
       </CUI.Stack>
     </form>

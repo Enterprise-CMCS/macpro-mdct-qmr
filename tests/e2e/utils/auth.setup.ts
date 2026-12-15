@@ -12,7 +12,7 @@ test("authenticate as admin", async ({ page }) => {
   await page.goto("/");
   const emailInput = page.getByRole("textbox", { name: "email" });
   const passwordInput = page.getByLabel("password");
-  const loginButton = page.getByRole("button", { name: "Log In with Cognito" });
+  const loginButton = page.getByRole("button", { name: "Login with Cognito" });
   await emailInput.fill(adminUser);
   await passwordInput.fill(adminPassword);
   await loginButton.click();
@@ -28,7 +28,7 @@ test("authenticate as user", async ({ page }) => {
   await page.goto("/");
   const emailInput = page.getByRole("textbox", { name: "email" });
   const passwordInput = page.getByLabel("password");
-  const loginButton = page.getByRole("button", { name: "Log In with Cognito" });
+  const loginButton = page.getByRole("button", { name: "Login with Cognito" });
   await emailInput.fill(stateUser);
   await passwordInput.fill(statePassword);
   await loginButton.click();
