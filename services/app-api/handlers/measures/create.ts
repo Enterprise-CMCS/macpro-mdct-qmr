@@ -8,52 +8,56 @@ import { MeasureStatuses, UserRoles } from "@qmr/shared";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseMeasureParameters } from "../../utils/parseParameters";
 
-export const createMeasure = handler(async (event, _context) => {
-  const { allParamsValid, state, year, coreSet, measure } =
-    parseMeasureParameters(event);
-  if (!allParamsValid) {
-    return {
-      status: StatusCodes.BAD_REQUEST,
-      body: Errors.NO_KEY,
-    };
-  }
-  // action limited to any admin type user and state users from corresponding state
-  const isStateUser = hasRolePermissions(event, [UserRoles.STATE_USER]);
-  if (isStateUser) {
-    const isFromCorrespondingState = hasStatePermissions(event);
-    if (!isFromCorrespondingState) {
+export const createMeasure = handler(
+  parseMeasureParameters,
+  async (request) => {
+    const { state, year, coreSet, measure } = request.parameters;
+
+    // action limited to any admin type user and state users from corresponding state
+    const isStateUser = hasRolePermissions(request.user, [
+      UserRoles.STATE_USER,
+    ]);
+    if (isStateUser) {
+      const isFromCorrespondingState = hasStatePermissions(request.user, state);
+      if (!isFromCorrespondingState) {
+        return {
+          status: StatusCodes.UNAUTHORIZED,
+          body: Errors.UNAUTHORIZED,
+        };
+      }
+    } // if not state user, can safely assume admin type user due to baseline handler protections
+
+    const existing = await getMeasureFromTable({
+      state,
+      year,
+      coreSet,
+      measure,
+    });
+    if (existing && !existing.placeholder && existing.userCreated) {
       return {
-        status: StatusCodes.UNAUTHORIZED,
-        body: Errors.UNAUTHORIZED,
+        status: StatusCodes.CONFLICT,
+        body: "Cannot overwrite existing measure",
       };
     }
-  } // if not state user, can safely assume admin type user due to baseline handler protections
 
-  const existing = await getMeasureFromTable({ state, year, coreSet, measure });
-  if (existing && !existing.placeholder && existing.userCreated) {
-    return {
-      status: StatusCodes.CONFLICT,
-      body: "Cannot overwrite existing measure",
-    };
+    const body = request.body as any;
+    await putMeasureToTable({
+      compoundKey: `${state}${year}${coreSet}`,
+      state,
+      year,
+      coreSet,
+      measure,
+      createdAt: Date.now(),
+      lastAltered: Date.now(),
+      lastAlteredBy: request.user.identityId,
+      status: MeasureStatuses.Incomplete,
+      description: body.description ?? "",
+      detailedDescription: body.detailedDescription ?? "",
+      data: body.data,
+      userCreated: body.userCreated,
+      placeholder: body.placeholder,
+    });
+
+    return { status: StatusCodes.SUCCESS };
   }
-
-  const body = JSON.parse(event!.body!);
-  await putMeasureToTable({
-    compoundKey: `${state}${year}${coreSet}`,
-    state,
-    year,
-    coreSet,
-    measure,
-    createdAt: Date.now(),
-    lastAltered: Date.now(),
-    lastAlteredBy: event.headers["cognito-identity-id"],
-    status: MeasureStatuses.Incomplete,
-    description: body.description ?? "",
-    detailedDescription: body.detailedDescription ?? "",
-    data: body.data,
-    userCreated: body.userCreated,
-    placeholder: body.placeholder,
-  });
-
-  return { status: StatusCodes.SUCCESS };
-});
+);

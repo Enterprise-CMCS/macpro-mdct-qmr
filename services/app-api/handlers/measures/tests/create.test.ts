@@ -4,6 +4,10 @@ import { StatusCodes, Errors } from "../../../utils/constants/constants";
 import dynamodbLib from "../../../libs/dynamodb-lib";
 import { Measure } from "@qmr/shared";
 
+jest.mock("../../../libs/authentication", () => ({
+  getUserFromEvent: jest.fn().mockResolvedValue({ identityId: "mock-id" }),
+}));
+
 jest.mock("../../../libs/dynamodb-lib", () => ({
   put: jest.fn(),
   get: jest.fn().mockResolvedValue(undefined),
@@ -34,7 +38,7 @@ describe("Test Create Measure Handler", () => {
   test("Test unauthorized user attempt (incorrect state)", async () => {
     mockHasRolePermissions.mockImplementation(() => true);
     mockHasStatePermissions.mockImplementation(() => false);
-    const res = await createMeasure(event, null);
+    const res = await createMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
@@ -43,7 +47,7 @@ describe("Test Create Measure Handler", () => {
   test("should create a measure with descriptions", async () => {
     event.body = `{"data": {}, "description": "sample desc", "detailedDescription": "sample detailed desc"}`;
 
-    const res = await createMeasure(event, null);
+    const res = await createMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(res.body).toBeUndefined();
@@ -61,7 +65,7 @@ describe("Test Create Measure Handler", () => {
   test("should create a measure without descriptions", async () => {
     event.body = `{"data": {}}`;
 
-    const res = await createMeasure(event, null);
+    const res = await createMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(res.body).toBeUndefined();
@@ -69,7 +73,7 @@ describe("Test Create Measure Handler", () => {
       expect.objectContaining({
         Item: expect.objectContaining({
           compoundKey: "IA2026HHCS_20-0011",
-          lastAlteredBy: "test",
+          lastAlteredBy: "mock-id",
           description: "",
           detailedDescription: "",
         }),
@@ -80,10 +84,10 @@ describe("Test Create Measure Handler", () => {
   test("Fails with bad request when path params are missing", async () => {
     event.pathParameters = null;
 
-    const res = await createMeasure(event, null);
+    const res = await createMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Fails with bad request when params exist but are not valid", async () => {
@@ -94,10 +98,10 @@ describe("Test Create Measure Handler", () => {
       measure: "EEE-EE",
     };
 
-    const res = await createMeasure(event, null);
+    const res = await createMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Fails with Conflict when measure already exists", async () => {
@@ -109,7 +113,7 @@ describe("Test Create Measure Handler", () => {
     } as Measure;
     jest.mocked(dynamodbLib.get).mockResolvedValueOnce(existingMeasure);
 
-    const res = await createMeasure(event, null);
+    const res = await createMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.CONFLICT);
     expect(res.body).toContain("Cannot overwrite");

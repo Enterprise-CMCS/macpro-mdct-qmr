@@ -9,30 +9,27 @@ import { CoreSetIdentifier } from "@qmr/shared";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseCoreSetParameters } from "../../utils/parseParameters";
 
-export const deleteCoreSet = handler(async (event, _context) => {
-  const { allParamsValid, state, year, coreSet } =
-    parseCoreSetParameters(event);
-  if (!allParamsValid) {
+export const deleteCoreSet = handler(
+  parseCoreSetParameters,
+  async (request) => {
+    const { state, year, coreSet } = request.parameters;
+
+    // action limited to state users from corresponding state
+    if (!hasStatePermissions(request.user, state)) {
+      return {
+        status: StatusCodes.UNAUTHORIZED,
+        body: Errors.UNAUTHORIZED,
+      };
+    }
+
+    await deleteCoreSetFromTable({ state, year, coreSet });
+    await deleteDependentMeasures(state, year, coreSet);
+
     return {
-      status: StatusCodes.BAD_REQUEST,
-      body: Errors.NO_KEY,
+      status: StatusCodes.SUCCESS,
     };
   }
-  // action limited to state users from corresponding state
-  if (!hasStatePermissions(event)) {
-    return {
-      status: StatusCodes.UNAUTHORIZED,
-      body: Errors.UNAUTHORIZED,
-    };
-  }
-
-  await deleteCoreSetFromTable({ state, year, coreSet });
-  await deleteDependentMeasures(state, year, coreSet);
-
-  return {
-    status: StatusCodes.SUCCESS,
-  };
-});
+);
 
 const deleteDependentMeasures = async (
   state: string,

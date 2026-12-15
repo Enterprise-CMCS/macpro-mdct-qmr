@@ -4,29 +4,26 @@ import { hasStatePermissions } from "../../libs/authorization";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseMeasureParameters } from "../../utils/parseParameters";
 
-export const deleteMeasure = handler(async (event, _context) => {
-  const { allParamsValid, state, year, coreSet, measure } =
-    parseMeasureParameters(event);
-  if (!allParamsValid) {
-    return {
-      status: StatusCodes.BAD_REQUEST,
-      body: Errors.NO_KEY,
-    };
-  }
-  // action limited to state users from corresponding state
-  if (!hasStatePermissions(event)) {
-    return {
-      status: StatusCodes.UNAUTHORIZED,
-      body: Errors.UNAUTHORIZED,
-    };
-  }
+export const deleteMeasure = handler(
+  parseMeasureParameters,
+  async (request) => {
+    const { state, year, coreSet, measure } = request.parameters;
 
-  await deleteMeasureFromTable({
-    state,
-    year,
-    coreSet,
-    measure,
-  });
+    // action limited to state users from corresponding state
+    if (!hasStatePermissions(request.user, state)) {
+      return {
+        status: StatusCodes.UNAUTHORIZED,
+        body: Errors.UNAUTHORIZED,
+      };
+    }
 
-  return { status: StatusCodes.SUCCESS };
-});
+    await deleteMeasureFromTable({
+      state,
+      year,
+      coreSet,
+      measure,
+    });
+
+    return { status: StatusCodes.SUCCESS };
+  }
+);

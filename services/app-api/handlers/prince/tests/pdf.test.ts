@@ -5,6 +5,10 @@ import { gzipSync } from "node:zlib";
 
 jest.spyOn(console, "warn").mockImplementation();
 
+jest.mock("../../../libs/authentication", () => ({
+  getUserFromEvent: jest.fn().mockResolvedValue({}),
+}));
+
 global.fetch = jest.fn().mockResolvedValue({
   status: 200,
   headers: {
@@ -44,7 +48,7 @@ describe("Test GetPDF handler", () => {
 
   it("should throw error when no body provided", async () => {
     event.body = null;
-    const res = await getPDF(event, null);
+    const res = await getPDF(event);
 
     expect(res.statusCode).toBe(500);
     expect(res.body).toContain("Missing request body");
@@ -52,7 +56,7 @@ describe("Test GetPDF handler", () => {
 
   it("should throw error when body is not type string", async () => {
     event.body = "{}";
-    const res = await getPDF(event, null);
+    const res = await getPDF(event);
 
     expect(res.statusCode).toBe(500);
     expect(res.body).toContain("must be base64-encoded HTML");
@@ -62,7 +66,7 @@ describe("Test GetPDF handler", () => {
     delete process.env.docraptorApiKey;
     event.body = base64EncodedDangerousHtml;
 
-    const res = await getPDF(event, null);
+    const res = await getPDF(event);
 
     expect(res.statusCode).toBe(500);
     expect(res.body).toContain("No config found to make request to PDF API");
@@ -71,10 +75,10 @@ describe("Test GetPDF handler", () => {
   it("should throw error when path params are missing", async () => {
     event.pathParameters = null;
 
-    const res = await getPDF(event, null);
+    const res = await getPDF(event);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   it("should throw error when path params are invalid", async () => {
@@ -84,15 +88,15 @@ describe("Test GetPDF handler", () => {
       coreSet: "ACS",
     };
 
-    const res = await getPDF(event, null);
+    const res = await getPDF(event);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   it("should call PDF API with sanitized html", async () => {
     event.body = base64EncodedDangerousHtml;
-    const res = await getPDF(event, null);
+    const res = await getPDF(event);
     expect(res.statusCode).toBe(200);
 
     expect(fetch).toHaveBeenCalled();
@@ -136,7 +140,7 @@ describe("Test GetPDF handler", () => {
   ])("should strip content of %s", async (_description, html) => {
     event.body = Buffer.from(gzipSync(html)).toString("base64");
 
-    const res = await getPDF(event, null);
+    const res = await getPDF(event);
     expect(res.statusCode).toBe(200);
 
     const [, request] = (fetch as jest.Mock).mock.calls[0];
@@ -152,7 +156,7 @@ describe("Test GetPDF handler", () => {
       "base64"
     );
 
-    const res = await getPDF(event, null);
+    const res = await getPDF(event);
     expect(res.statusCode).toBe(200);
 
     const [, request] = (fetch as jest.Mock).mock.calls[0];
@@ -171,7 +175,7 @@ describe("Test GetPDF handler", () => {
 
     event.body = base64EncodedDangerousHtml;
 
-    const res = await getPDF(event, null);
+    const res = await getPDF(event);
 
     expect(res.statusCode).toBe(500);
 

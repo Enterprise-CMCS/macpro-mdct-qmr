@@ -1,7 +1,11 @@
 import { fetchBanner } from "../fetch";
-import { APIGatewayProxyEvent, EventParameters } from "../../../types";
+import { APIGatewayProxyEvent } from "../../../types";
 import dynamoDb from "../../../libs/dynamodb-lib";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
+
+jest.mock("../../../libs/authentication", () => ({
+  getUserFromEvent: jest.fn().mockResolvedValue({}),
+}));
 
 jest.mock("../../../libs/authorization", () => ({
   hasPermissions: jest.fn().mockReturnValue(true),
@@ -20,12 +24,10 @@ jest.mock("../../../libs/dynamodb-lib", () => ({
 }));
 
 const testEvent = {
-  headers: {
-    "cognito-identity-id": "test",
-  } as EventParameters,
-  pathParameters: {
-    bannerId: "admin-banner-id",
-  } as EventParameters,
+  headers: { "cognito-identity-id": "test" },
+  pathParameters: { bannerId: "admin-banner-id" },
+  body: null,
+  queryStringParameters: {},
 } as APIGatewayProxyEvent;
 
 describe("Test fetchBanner API method", () => {
@@ -33,12 +35,12 @@ describe("Test fetchBanner API method", () => {
     (dynamoDb.get as jest.Mock).mockResolvedValueOnce({
       Item: undefined,
     });
-    const res = await fetchBanner(testEvent, null);
+    const res = await fetchBanner(testEvent);
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
   });
 
   test("Test Successful Banner Fetch", async () => {
-    const res = await fetchBanner(testEvent, null);
+    const res = await fetchBanner(testEvent);
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     const parsedBody = JSON.parse(res.body);
     expect(parsedBody.title).toEqual("test banner");
@@ -50,25 +52,25 @@ describe("Test fetchBanner API method", () => {
 
   test("Test bannerKey not provided throws bad request error", async () => {
     testEvent.pathParameters = {};
-    const res = await fetchBanner(testEvent, null);
+    const res = await fetchBanner(testEvent);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test bannerKey empty throws bad request error", async () => {
     testEvent.pathParameters = { bannerId: "" };
-    const res = await fetchBanner(testEvent, null);
+    const res = await fetchBanner(testEvent);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test bannerKey invalid throws bad request error", async () => {
     testEvent.pathParameters = { bannerId: "key-that-doesnt-exist" };
-    const res = await fetchBanner(testEvent, null);
+    const res = await fetchBanner(testEvent);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 });

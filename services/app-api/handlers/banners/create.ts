@@ -4,27 +4,17 @@ import { hasRolePermissions } from "../../libs/authorization";
 import { Banner, UserRoles } from "@qmr/shared";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseBannerParameters } from "../../utils/parseParameters";
-import { sanitizeObject } from "../../utils/sanitize/sanitize";
 
-export const createBanner = handler(async (event, _context) => {
-  const bannerId = parseBannerParameters(event);
-  if (!bannerId) {
-    return {
-      status: StatusCodes.BAD_REQUEST,
-      body: Errors.NO_KEY,
-    };
-  }
+export const createBanner = handler(parseBannerParameters, async (request) => {
   // action limited to admin users
-  if (!hasRolePermissions(event, [UserRoles.ADMIN])) {
+  if (!hasRolePermissions(request.user, [UserRoles.ADMIN])) {
     return {
       status: StatusCodes.UNAUTHORIZED,
       body: Errors.UNAUTHORIZED,
     };
   }
 
-  const payload: Record<string, unknown> | undefined = sanitizeObject(
-    JSON.parse(event!.body!)
-  );
+  const payload = (request.body ?? {}) as Record<string, unknown>;
   const { title, description, startDate, endDate, link } = payload ?? {};
   if (
     typeof title !== "string" ||
@@ -43,10 +33,11 @@ export const createBanner = handler(async (event, _context) => {
     description,
     startDate,
     endDate,
-    key: bannerId as Banner["key"],
+    key: request.parameters.bannerId as Banner["key"],
     createdAt: Date.now(),
     lastAltered: Date.now(),
-    lastAlteredBy: event?.headers["cognito-identity-id"],
+    lastAlteredBy: request.user.identityId,
   });
+
   return { status: StatusCodes.CREATED };
 });

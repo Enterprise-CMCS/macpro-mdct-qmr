@@ -63,7 +63,9 @@
       "util",
       "storage"
     ],
-    "setupFilesAfterEnv": [],
+    "setupFilesAfterEnv": [
+      "./test-util/setupTests.ts"
+    ],
     "testTimeout": 33000,
     "transform": {
       "^.+\\.(t|j)sx?$": "ts-jest"
