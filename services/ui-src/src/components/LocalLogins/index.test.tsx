@@ -40,15 +40,15 @@ describe("Test LocalLogins", () => {
 
   it("Test login with cognito", async () => {
     mockSignIn.mockResolvedValue({});
-    const { container } = render(
+    render(
       <LocalLogins
         loginWithIDM={function (): void {
           throw new Error("Function not implemented.");
         }}
       />
     );
-    const emailField = container.querySelector(`input[name="email"]`);
-    const passwordField = container.querySelector(`input[name="password"]`);
+    const emailField = screen.getByRole("textbox", { name: "Email" });
+    const passwordField = screen.getByLabelText("Password");
     if (emailField) await userEvent.type(emailField, "mail@mail.com");
     if (passwordField) await userEvent.type(passwordField, "!@#$%");
 

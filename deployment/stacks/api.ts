@@ -16,7 +16,14 @@ import { DynamoDBTable } from "../constructs/dynamodb-table.ts";
 import { isDefined } from "../utils/misc.ts";
 import { isLocalStack } from "../local/util.ts";
 
-interface CreateApiComponentsProps {
+interface CreateApiGatewayProps {
+  scope: Construct;
+  stage: string;
+  project: string;
+  isDev: boolean;
+}
+
+interface CreateApiLambdasProps {
   scope: Construct;
   stage: string;
   project: string;
@@ -27,34 +34,15 @@ interface CreateApiComponentsProps {
   brokerString: string;
   docraptorApiKey: string;
   kafkaClientId?: string;
+  api: apigateway.RestApi;
+  userPoolId: string;
+  userPoolClientId: string;
 }
 
-export function createApiComponents(props: CreateApiComponentsProps) {
-  const {
-    scope,
-    stage,
-    project,
-    isDev,
-    vpc,
-    kafkaAuthorizedSubnets,
-    tables,
-    brokerString,
-    docraptorApiKey,
-    kafkaClientId,
-  } = props;
+export function createApiGateway(props: CreateApiGatewayProps) {
+  const { scope, stage, project, isDev } = props;
 
   const service = "app-api";
-
-  const kafkaSecurityGroup = new ec2.SecurityGroup(
-    scope,
-    "KafkaSecurityGroup",
-    {
-      vpc,
-      description:
-        "Security Group for streaming functions. Egress all is set by default.",
-      allowAllOutbound: true,
-    }
-  );
 
   const logGroup = new logs.LogGroup(scope, "ApiAccessLogs", {
     removalPolicy: isDev ? RemovalPolicy.DESTROY : RemovalPolicy.RETAIN,
@@ -96,6 +84,65 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     },
   });
 
+  if (!isLocalStack) {
+    const waf = new WafConstruct(
+      scope,
+      "ApiWafConstruct",
+      {
+        name: `${project}-${stage}-${service}`,
+        blockRequestBodyOver8KB: false,
+      },
+      "REGIONAL"
+    );
+
+    new wafv2.CfnWebACLAssociation(scope, "WebACLAssociation", {
+      resourceArn: api.deploymentStage.stageArn,
+      webAclArn: waf.webAcl.attrArn,
+    });
+  }
+
+  const apiGatewayRestApiUrl = api.url.slice(0, -1);
+
+  new CfnOutput(scope, "ApiUrl", {
+    value: apiGatewayRestApiUrl,
+  });
+
+  return {
+    api,
+    restApiId: api.restApiId,
+    apiGatewayRestApiUrl,
+  };
+}
+
+export function createApiLambdas(props: CreateApiLambdasProps) {
+  const {
+    scope,
+    stage,
+    isDev,
+    vpc,
+    kafkaAuthorizedSubnets,
+    tables,
+    brokerString,
+    docraptorApiKey,
+    kafkaClientId,
+    api,
+    userPoolId,
+    userPoolClientId,
+  } = props;
+
+  const service = "app-api";
+
+  const kafkaSecurityGroup = new ec2.SecurityGroup(
+    scope,
+    "KafkaSecurityGroup",
+    {
+      vpc,
+      description:
+        "Security Group for streaming functions. Egress all is set by default.",
+      allowAllOutbound: true,
+    }
+  );
+
   const environment = {
     docraptorApiKey,
     brokerString,
@@ -105,6 +152,8 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     ...Object.fromEntries(
       tables.map((table) => [`${table.node.id}Table`, table.table.tableName])
     ),
+    COGNITO_USER_POOL_ID: userPoolId,
+    COGNITO_USER_POOL_CLIENT_ID: userPoolClientId,
   };
 
   const additionalPolicies = [
@@ -300,32 +349,4 @@ export function createApiComponents(props: CreateApiComponentsProps) {
         table.node.id === "CombinedRates"
     ),
   });
-
-  if (!isLocalStack) {
-    const waf = new WafConstruct(
-      scope,
-      "ApiWafConstruct",
-      {
-        name: `${project}-${stage}-${service}`,
-        blockRequestBodyOver8KB: false,
-      },
-      "REGIONAL"
-    );
-
-    new wafv2.CfnWebACLAssociation(scope, "WebACLAssociation", {
-      resourceArn: api.deploymentStage.stageArn,
-      webAclArn: waf.webAcl.attrArn,
-    });
-  }
-
-  const apiGatewayRestApiUrl = api.url.slice(0, -1);
-
-  new CfnOutput(scope, "ApiUrl", {
-    value: apiGatewayRestApiUrl,
-  });
-
-  return {
-    restApiId: api.restApiId,
-    apiGatewayRestApiUrl,
-  };
 }

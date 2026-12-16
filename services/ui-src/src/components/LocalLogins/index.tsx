@@ -32,7 +32,7 @@ const LocalLogin = () => {
           Login with Cognito
         </CUI.Heading>
         <CUI.Heading mb="2" size="sm">
-          Email
+          <label htmlFor="email">Email</label>
         </CUI.Heading>
         <CUI.Input
           className="field"
@@ -44,7 +44,7 @@ const LocalLogin = () => {
           autoComplete="username"
         />
         <CUI.Heading mb="2" size="sm">
-          Password
+          <label htmlFor="password">Password</label>
         </CUI.Heading>
         <CUI.Input
           className="field"
