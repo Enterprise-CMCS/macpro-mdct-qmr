@@ -4,20 +4,21 @@ import {
   getMeasureListInfo,
   getReportingYears,
 } from "../get";
-
 import dbLib from "../../../libs/dynamodb-lib";
-
 import { testEvent } from "../../../test-util/testEvents";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
-import { canReadStateData } from "../../../libs/authorization";
+import { getUserFromEvent } from "../../../libs/authentication";
+import { UserRoles } from "@qmr/shared";
+import { User } from "../../../types";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({}),
+  getUserFromEvent: jest.fn(),
 }));
-
-jest.mock("../../../libs/authorization", () => ({
-  canReadStateData: jest.fn().mockReturnValue(true),
-}));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({
+  role: UserRoles.STATE_USER,
+  state: "IN",
+} as User);
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
   get: jest.fn().mockResolvedValue("single measure"),
@@ -41,7 +42,10 @@ describe("Test Get Measure Handlers", () => {
   });
 
   test("Test getMeasure unauthorized user attempt", async () => {
-    jest.mocked(canReadStateData).mockReturnValueOnce(false);
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.STATE_USER,
+      state: "CO",
+    } as User);
     const res = await getMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
@@ -82,7 +86,10 @@ describe("Test Get Measure Handlers", () => {
   });
 
   test("Test listMeasures unauthorized user attempt", async () => {
-    jest.mocked(canReadStateData).mockReturnValueOnce(false);
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.STATE_USER,
+      state: "CO",
+    } as User);
     event.pathParameters = {
       state: "IN",
       year: "2022",
@@ -95,7 +102,7 @@ describe("Test Get Measure Handlers", () => {
   });
 
   test("Test Successfully Fetching a List of Measures", async () => {
-    event.pathParameters = { coreSet: "ACS", state: "FL", year: "2021" };
+    event.pathParameters = { coreSet: "ACS", state: "IN", year: "2021" };
 
     const res = await listMeasures(event);
 
@@ -105,7 +112,7 @@ describe("Test Get Measure Handlers", () => {
     expect(dbLib.queryAll).toHaveBeenCalledWith({
       TableName: "local-measure",
       KeyConditionExpression: "compoundKey = :compoundKey",
-      ExpressionAttributeValues: { ":compoundKey": "FL2021ACS" },
+      ExpressionAttributeValues: { ":compoundKey": "IN2021ACS" },
     });
   });
 

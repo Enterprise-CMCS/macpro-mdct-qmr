@@ -1,15 +1,14 @@
 import { fetchBanner } from "../fetch";
-import { APIGatewayProxyEvent } from "../../../types";
+import { APIGatewayProxyEvent, User } from "../../../types";
 import dynamoDb from "../../../libs/dynamodb-lib";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { getUserFromEvent } from "../../../libs/authentication";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({}),
+  getUserFromEvent: jest.fn(),
 }));
-
-jest.mock("../../../libs/authorization", () => ({
-  hasPermissions: jest.fn().mockReturnValue(true),
-}));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({} as User);
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
   get: jest.fn().mockResolvedValue({

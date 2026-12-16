@@ -1,18 +1,24 @@
 import { createCoreSet } from "../create";
 import { testEvent } from "../../../test-util/testEvents";
 import { measures } from "../../dynamoUtils/measureList";
-import { CoreSet, CoreSetAbbr } from "@qmr/shared";
+import { CoreSet, CoreSetAbbr, UserRoles } from "@qmr/shared";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
-import { canReadStateData } from "../../../libs/authorization";
 import {
   getCoreSetFromTable,
   putCoreSetToTable,
 } from "../../../storage/coreSets";
 import { putMeasureToTable } from "../../../storage/measures";
+import { getUserFromEvent } from "../../../libs/authentication";
+import { User } from "../../../types";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({}),
+  getUserFromEvent: jest.fn(),
 }));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({
+  role: UserRoles.STATE_USER,
+  state: "FL",
+} as User);
 
 jest.mock("../../../storage/coreSets", () => ({
   getCoreSetFromTable: jest.fn(),
@@ -23,10 +29,6 @@ jest.mock("../../../storage/coreSets", () => ({
 jest.mock("../../../storage/measures", () => ({
   getMeasuresFromTable: jest.fn(),
   putMeasureToTable: jest.fn(),
-}));
-
-jest.mock("../../../libs/authorization", () => ({
-  canReadStateData: jest.fn().mockReturnValue(true),
 }));
 
 const event = {
@@ -44,7 +46,10 @@ describe("Testing the Create CoreSet Functions", () => {
   });
 
   test("Test unauthorized user attempt", async () => {
-    jest.mocked(canReadStateData).mockReturnValueOnce(false);
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.STATE_USER,
+      state: "CO",
+    } as User);
     const res = await createCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);

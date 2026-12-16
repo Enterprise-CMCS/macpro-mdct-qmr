@@ -4,15 +4,18 @@ import { deleteMeasure } from "../delete";
 import dbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
 import { StatusCodes, Errors } from "../../../utils/constants/constants";
-import { canWriteStateData } from "../../../libs/authorization";
+import { getUserFromEvent } from "../../../libs/authentication";
+import { UserRoles } from "@qmr/shared";
+import { User } from "../../../types";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({}),
+  getUserFromEvent: jest.fn(),
 }));
-
-jest.mock("../../../libs/authorization", () => ({
-  canWriteStateData: jest.fn().mockResolvedValue(true),
-}));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({
+  role: UserRoles.STATE_USER,
+  state: "IN",
+} as User);
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
   delete: jest.fn(),
@@ -33,7 +36,17 @@ describe("Test Delete Measure Handler", () => {
   });
 
   test("Test unauthorized user attempt (incorrect state)", async () => {
-    jest.mocked(canWriteStateData).mockReturnValueOnce(false);
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.STATE_USER,
+      state: "CO",
+    } as User);
+    const res = await deleteMeasure(event);
+    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.body).toContain(Errors.UNAUTHORIZED);
+  });
+
+  test("Test unauthorized user attempt (incorrect role)", async () => {
+    mockGetUser.mockResolvedValueOnce({ role: UserRoles.ADMIN } as User);
     const res = await deleteMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);

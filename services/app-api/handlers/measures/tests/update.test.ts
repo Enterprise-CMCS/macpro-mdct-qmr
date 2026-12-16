@@ -1,19 +1,20 @@
-process.env.MeasuresTable = "mock-measure-table";
-process.env.QualityCoreSetsTable = "mock-coreset-table";
-
 import { editMeasure } from "../update";
 import dbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
 import { StatusCodes, Errors } from "../../../utils/constants/constants";
-import { canWriteStateData } from "../../../libs/authorization";
+import { getUserFromEvent } from "../../../libs/authentication";
+import { UserRoles } from "@qmr/shared";
+import { User } from "../../../types";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({ fullName: "branchUser" }),
+  getUserFromEvent: jest.fn(),
 }));
-
-jest.mock("../../../libs/authorization", () => ({
-  canWriteStateData: jest.fn().mockReturnValue(true),
-}));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({
+  role: UserRoles.STATE_USER,
+  state: "IN",
+  fullName: "branchUser",
+} as User);
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
   __esModule: true,
@@ -57,8 +58,18 @@ describe("Test Update Measure Handler", () => {
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
-  test("Test unauthorized user attempt", async () => {
-    jest.mocked(canWriteStateData).mockReturnValueOnce(false);
+  test("Test unauthorized user attempt (wrong state)", async () => {
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.STATE_USER,
+      state: "CO",
+    } as User);
+    const res = await editMeasure(event);
+    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.body).toContain(Errors.UNAUTHORIZED);
+  });
+
+  test("Test unauthorized user attempt (wrong role)", async () => {
+    mockGetUser.mockResolvedValueOnce({ role: UserRoles.ADMIN } as User);
     const res = await editMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
@@ -72,7 +83,7 @@ describe("Test Update Measure Handler", () => {
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(res.body).toBeUndefined();
     expect(dbLib.update).toHaveBeenCalledWith({
-      TableName: "mock-measure-table",
+      TableName: "local-measure",
       Key: { compoundKey: "IN2022ACS", measure: "AAB-AD" },
       UpdateExpression: expect.any(String),
       ExpressionAttributeNames: expect.any(Object),
@@ -95,7 +106,7 @@ describe("Test Update Measure Handler", () => {
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(res.body).toBeUndefined();
     expect(dbLib.update).toHaveBeenCalledWith({
-      TableName: "mock-measure-table",
+      TableName: "local-measure",
       Key: { compoundKey: "IN2022ACS", measure: "AAB-AD" },
       UpdateExpression: expect.any(String),
       ExpressionAttributeNames: expect.any(Object),
@@ -114,7 +125,7 @@ describe("Test Update Measure Handler", () => {
       ...testEvent,
       body: JSON.stringify({ data: {}, status: "incomplete" }),
       pathParameters: {
-        state: "CO",
+        state: "IN",
         year: "2026",
         coreSet: "ACS",
         measure: "AAB-AD",
@@ -127,8 +138,8 @@ describe("Test Update Measure Handler", () => {
 
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(dbLib.update).toHaveBeenCalledWith({
-      TableName: "mock-measure-table",
-      Key: { compoundKey: "CO2026ACS", measure: "AAB-AD" },
+      TableName: "local-measure",
+      Key: { compoundKey: "IN2026ACS", measure: "AAB-AD" },
       UpdateExpression: expect.any(String),
       ExpressionAttributeNames: expect.any(Object),
       ExpressionAttributeValues: {
@@ -140,8 +151,8 @@ describe("Test Update Measure Handler", () => {
       },
     });
     expect(dbLib.update).toHaveBeenCalledWith({
-      TableName: "mock-coreset-table",
-      Key: { coreSet: "ACS", compoundKey: "CO2026" },
+      TableName: "local-coreSet",
+      Key: { coreSet: "ACS", compoundKey: "IN2026" },
       UpdateExpression: expect.any(String),
       ExpressionAttributeNames: expect.any(Object),
       ExpressionAttributeValues: {
@@ -161,7 +172,7 @@ describe("Test Update Measure Handler", () => {
     await editMeasure(event);
 
     expect(dbLib.update).toHaveBeenCalledWith({
-      TableName: "mock-measure-table",
+      TableName: "local-measure",
       Key: { compoundKey: "IN2022ACS", measure: "AAB-AD" },
       UpdateExpression: expect.any(String),
       ExpressionAttributeNames: expect.any(Object),

@@ -1,6 +1,12 @@
 import { getCoreSet, getAllCoreSets } from "../get";
 import { testEvent } from "../../../test-util/testEvents";
-import { CoreSet, CoreSetAbbr, Measure, MeasureStatuses } from "@qmr/shared";
+import {
+  CoreSet,
+  CoreSetAbbr,
+  Measure,
+  MeasureStatuses,
+  UserRoles,
+} from "@qmr/shared";
 import {
   getCoreSetFromTable,
   getCoreSetsFromTable,
@@ -8,11 +14,17 @@ import {
 } from "../../../storage/coreSets";
 import { getMeasuresFromTable } from "../../../storage/measures";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
-import { canReadStateData } from "../../../libs/authorization";
+import { getUserFromEvent } from "../../../libs/authentication";
+import { User } from "../../../types";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({}),
+  getUserFromEvent: jest.fn(),
 }));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({
+  role: UserRoles.STATE_USER,
+  state: "AL",
+} as User);
 
 jest.mock("../../../storage/coreSets", () => ({
   getCoreSetFromTable: jest.fn(),
@@ -23,10 +35,6 @@ jest.mock("../../../storage/coreSets", () => ({
 jest.mock("../../../storage/measures", () => ({
   getMeasuresFromTable: jest.fn(),
   putMeasureToTable: jest.fn(),
-}));
-
-jest.mock("../../../libs/authorization", () => ({
-  canReadStateData: jest.fn().mockReturnValue(true),
 }));
 
 const event = {
@@ -51,7 +59,10 @@ describe("Test Get Core Set Functions", () => {
   });
 
   test("Test getCoreSet unauthorized user attempt", async () => {
-    jest.mocked(canReadStateData).mockReturnValueOnce(false);
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.STATE_USER,
+      state: "CO",
+    } as User);
     const res = await getCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
@@ -79,7 +90,10 @@ describe("Test Get Core Set Functions", () => {
   });
 
   test("Test getAllCoreSets unauthorized user attempt", async () => {
-    jest.mocked(canReadStateData).mockReturnValueOnce(false);
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.STATE_USER,
+      state: "CO",
+    } as User);
     const res = await getAllCoreSets(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);

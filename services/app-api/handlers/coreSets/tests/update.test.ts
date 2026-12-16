@@ -2,16 +2,19 @@ import dynamodbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
 import { editCoreSet } from "../update";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
-import { CoreSetAbbr } from "@qmr/shared";
-import { canWriteStateData } from "../../../libs/authorization";
+import { CoreSetAbbr, UserRoles } from "@qmr/shared";
+import { getUserFromEvent } from "../../../libs/authentication";
+import { User } from "../../../types";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({ fullName: "branchUser" }),
+  getUserFromEvent: jest.fn(),
 }));
-
-jest.mock("../../../libs/authorization", () => ({
-  canWriteStateData: jest.fn().mockReturnValue(true),
-}));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({
+  role: UserRoles.STATE_USER,
+  state: "WA",
+  fullName: "branchUser",
+} as User);
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
   update: jest.fn(),
@@ -33,8 +36,20 @@ describe("Testing Updating Core Set Functions", () => {
     };
   });
 
-  test("Test unauthorized user attempt", async () => {
-    jest.mocked(canWriteStateData).mockReturnValueOnce(false);
+  test("Test unauthorized user attempt (incorrect state)", async () => {
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.STATE_USER,
+      state: "CO",
+    } as User);
+    const res = await editCoreSet(event);
+    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.body).toContain(Errors.UNAUTHORIZED);
+  });
+
+  test("Test unauthorized user attempt (incorrect role)", async () => {
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.ADMIN,
+    } as User);
     const res = await editCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
