@@ -1,63 +1,62 @@
 import { gunzipSync } from "node:zlib";
 import handler from "../../libs/handler-lib";
-import { Errors, StatusCodes } from "../../utils/constants/constants";
+import { StatusCodes } from "../../utils/constants/constants";
 import { parseCoreSetParameters } from "../../utils/parseParameters";
 import sanitizeHtml from "sanitize-html";
 
-export const getPDF = handler(async (event, _context) => {
-  const { allParamsValid } = parseCoreSetParameters(event);
-  if (!allParamsValid) {
-    return {
-      status: StatusCodes.BAD_REQUEST,
-      body: Errors.NO_KEY,
-    };
-  }
-  const rawBody = event.body; // will be base64-encoded HTML, like "PGh0bWw..."
-  if (!rawBody) {
-    throw new Error("Missing request body");
-  }
-  if (rawBody.startsWith("{")) {
-    throw new Error("Body must be base64-encoded HTML, not a JSON object");
-  }
-  const { docraptorApiKey, STAGE } = process.env;
-  if (!docraptorApiKey) {
-    throw new Error("No config found to make request to PDF API");
-  }
+export const getPDF = handler(
+  parseCoreSetParameters,
+  async (request) => {
+    // The body will be base64-encoded HTML, like "PGh0bWw..."
+    const rawBody = request.body as unknown as string;
+    if (!rawBody) {
+      throw new Error("Missing request body");
+    }
+    if (rawBody.startsWith("{")) {
+      throw new Error("Body must be base64-encoded HTML, not a JSON object");
+    }
+    const { docraptorApiKey, STAGE } = process.env;
+    if (!docraptorApiKey) {
+      throw new Error("No config found to make request to PDF API");
+    }
 
-  const compressedBuffer = Buffer.from(rawBody, "base64");
+    const compressedBuffer = Buffer.from(rawBody, "base64");
 
-  let decodedHtml;
-  try {
-    decodedHtml = gunzipSync(compressedBuffer).toString();
-  } catch (error) {
-    throw new Error("Failed to decompress gzipped HTML: " + error);
-  }
+    let decodedHtml;
+    try {
+      decodedHtml = gunzipSync(compressedBuffer).toString();
+    } catch (error) {
+      throw new Error("Failed to decompress gzipped HTML: " + error);
+    }
 
-  // DOMPurify was making us timeout on large documents, so switched to sanitize-html
-  // Use sanitize-html to match previous DOMPurify config, and allow Chakra necessary tags/attributes
-  const sanitizedHtml = sanitizeHtml(decodedHtml, buildSanitizationConfig());
+    // DOMPurify was making us timeout on large documents, so switched to sanitize-html
+    // Use sanitize-html to match previous DOMPurify config, and allow Chakra necessary tags/attributes
+    const sanitizedHtml = sanitizeHtml(decodedHtml, buildSanitizationConfig());
 
-  const requestBody = {
-    user_credentials: docraptorApiKey,
-    doc: {
-      document_content: sanitizedHtml,
-      type: "pdf" as const,
-      // This tag differentiates QMR and CARTS requests in DocRaptor's logs.
-      tag: "QMR",
-      test: STAGE !== "production",
-      prince_options: {
-        profile: "PDF/UA-1" as const,
+    const requestBody = {
+      user_credentials: docraptorApiKey,
+      doc: {
+        document_content: sanitizedHtml,
+        type: "pdf" as const,
+        // This tag differentiates QMR and CARTS requests in DocRaptor's logs.
+        tag: "QMR",
+        test: STAGE !== "production",
+        prince_options: {
+          profile: "PDF/UA-1" as const,
+        },
       },
-    },
-  };
+    };
 
-  const arrayBuffer = await sendDocRaptorRequest(requestBody);
-  const base64PdfData = Buffer.from(arrayBuffer).toString("base64");
-  return {
-    status: StatusCodes.SUCCESS,
-    body: base64PdfData,
-  };
-});
+    const arrayBuffer = await sendDocRaptorRequest(requestBody);
+    const base64PdfData = Buffer.from(arrayBuffer).toString("base64");
+    return {
+      status: StatusCodes.SUCCESS,
+      body: base64PdfData,
+    };
+  },
+  // This endpoint expects a non-JSON string, so handler-lib will not parse it.
+  true
+);
 
 async function sendDocRaptorRequest(request: DocRaptorRequestBody) {
   const response = await fetch("https://docraptor.com/docs", {

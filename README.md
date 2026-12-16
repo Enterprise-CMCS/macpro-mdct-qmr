@@ -192,6 +192,13 @@ cd services/app-api/
 yarn workspace app-api test
 ```
 
+To run the `Jest` unit tests on the shared type utilities:
+
+```
+cd services/shared/
+yarn test
+```
+
 On the terminal, you will see the unit test results.
 
 For example:
@@ -294,42 +301,42 @@ These are used to determine the unique ID of the DynamoDB record.
 
 ##### CoreSets
 
-| Method   | Path                                       | Description                                                           |
-| -------- | ------------------------------------------ | --------------------------------------------------------------------- |
-| `GET`    | `/coreset/{state}/{year}/list`             | Get all coresets for a state and year                                 |
-| `GET`    | `/coreset/{state}/{year}/{coreSet}/get`    | Get a specific coreset                                                |
-| `POST`   | `/coreset/{state}/{year}/{coreSet}/create` | Create a coreset (requires request body; also creates child measures) |
-| `PUT`    | `/coreset/{state}/{year}/{coreSet}/edit`   | Edit a coreset (body: `submitted` or `status`)                        |
-| `DELETE` | `/coreset/{state}/{year}/{coreSet}/delete` | Delete a coreset and its child measures                               |
+| Method   | Path                                | Description                                                           |
+| -------- | ----------------------------------- | --------------------------------------------------------------------- |
+| `GET`    | `/coreset/{state}/{year}`           | Get all coresets for a state and year                                 |
+| `GET`    | `/coreset/{state}/{year}/{coreSet}` | Get a specific coreset                                                |
+| `POST`   | `/coreset/{state}/{year}/{coreSet}` | Create a coreset (requires request body; also creates child measures) |
+| `PUT`    | `/coreset/{state}/{year}/{coreSet}` | Edit a coreset (body: `submitted` or `status`)                        |
+| `DELETE` | `/coreset/{state}/{year}/{coreSet}` | Delete a coreset and its child measures                               |
 
 ##### Measures
 
-| Method   | Path                                                          | Description                                                |
-| -------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
-| `GET`    | `/coreset/{state}/{year}/{coreSet}/measures/list`             | Get all measures for a coreset                             |
-| `GET`    | `/coreset/{state}/{year}/{coreSet}/measures/{measure}/get`    | Get a specific measure                                     |
-| `POST`   | `/coreset/{state}/{year}/{coreSet}/measures/{measure}/create` | Create a measure (requires request body)                   |
-| `PUT`    | `/coreset/{state}/{year}/{coreSet}/measures/{measure}/edit`   | Edit a measure (body: `data`, `status`, `reporting`, etc.) |
-| `DELETE` | `/coreset/{state}/{year}/{coreSet}/measures/{measure}/delete` | Delete a measure                                           |
+| Method   | Path                                                   | Description                                                |
+| -------- | ------------------------------------------------------ | ---------------------------------------------------------- |
+| `GET`    | `/coreset/{state}/{year}/{coreSet}/measures`           | Get all measures for a coreset                             |
+| `GET`    | `/coreset/{state}/{year}/{coreSet}/measures/{measure}` | Get a specific measure                                     |
+| `POST`   | `/coreset/{state}/{year}/{coreSet}/measures/{measure}` | Create a measure (requires request body)                   |
+| `PUT`    | `/coreset/{state}/{year}/{coreSet}/measures/{measure}` | Edit a measure (body: `data`, `status`, `reporting`, etc.) |
+| `DELETE` | `/coreset/{state}/{year}/{coreSet}/measures/{measure}` | Delete a measure                                           |
 
 ##### Metadata & Utilities
 
-| Method | Path                       | Description                   |
-| ------ | -------------------------- | ----------------------------- |
-| `GET`  | `/coreset/reportingyears`  | Get available reporting years |
-| `GET`  | `/coreset/measureListInfo` | Get measure metadata          |
+| Method | Path        | Description                   |
+| ------ | ----------- | ----------------------------- |
+| `GET`  | `/years`    | Get available reporting years |
+| `GET`  | `/measures` | Get measure metadata          |
 
 ##### Rates
 
-| Method | Path                                           | Description                      |
-| ------ | ---------------------------------------------- | -------------------------------- |
-| `GET`  | `/rate/{state}/{year}/{coreSet}/{measure}/get` | Get combined rates for a measure |
+| Method | Path                                                        | Description                      |
+| ------ | ----------------------------------------------------------- | -------------------------------- |
+| `GET`  | `/coreset/{state}/{year}/{coreSet}/combinedrates/{measure}` | Get combined rates for a measure |
 
 ##### PDF Generation
 
-| Method | Path                                       | Description                                          |
-| ------ | ------------------------------------------ | ---------------------------------------------------- |
-| `POST` | `/coreset/{state}/{year}/{coreSet}/getPDF` | Generate a PDF for a coreset (requires request body) |
+| Method | Path                                    | Description                                          |
+| ------ | --------------------------------------- | ---------------------------------------------------- |
+| `POST` | `/coreset/{state}/{year}/{coreSet}/pdf` | Generate a PDF for a coreset (requires request body) |
 
 #### Kafka
 
@@ -351,12 +358,12 @@ We are using DynamoDB for our database solution for QMR. When looking for the da
 
 #### Tables
 
-| Table Name | Description                                                                                                                                                                                                                           |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `banners`  | Stores a single banner with the ID `admin-banner-id` that an admin can set to show on the home page for state users.                                                                                                                  |
-| `coreSet`  | Tracks the existence, status, and progress of core sets for each state and year. Each record has a compound key of `${stateAbbr}${year}`                                                                                              |
-| `measure`  | Primary storage for all individual measure records, capturing both metadata and user-supplied data for each measure within a state, year, and core set context. Each record has a compound key of `${stateAbbr}${year}${coreSetAbbr}` |
-| `rate`     | Record of calculated, cross-program rates for each measure, state, year, and core set. Each record has a compound key of `${stateAbbr}${year}${coreSetAbbr}`                                                                          |
+| Table Name | Description                                                                                                                                                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `banners`  | Stores a single banner with the ID `admin-banner-id` that an admin can set to show on the home page for state users.                                                                                                                |
+| `coreSet`  | Tracks the existence, status, and progress of core sets for each state and year. Each record has a compound key of `${stateAbbr}${year}`                                                                                            |
+| `measure`  | Primary storage for all individual measure records, capturing both metadata and user-supplied data for each measure within a state, year, and core set context. Each record has a compound key of `${stateAbbr}${year}${coreSetId}` |
+| `rate`     | Record of calculated, cross-program rates for each measure, state, year, and core set. Each record has a compound key of `${stateAbbr}${year}${coreSetId}`                                                                          |
 
 > [!NOTE]
 > [HCBS](https://github.com/Enterprise-CMCS/macpro-mdct-hcbs) recently expanded the banner functionality to enable multiple banners stored within the app; presumably, eventually this application will do the same.

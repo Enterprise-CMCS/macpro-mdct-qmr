@@ -3,6 +3,10 @@ import { testEvent } from "../../../test-util/testEvents";
 import dynamodbLib from "../../../libs/dynamodb-lib";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
 
+jest.mock("../../../libs/authentication", () => ({
+  getUserFromEvent: jest.fn().mockResolvedValue({}),
+}));
+
 const mockHasRolePermissions = jest.fn();
 const mockHasStatePermissions = jest.fn();
 jest.mock("../../../libs/authorization", () => ({
@@ -25,8 +29,9 @@ describe("Test Get Rate Handler", () => {
       measure: "AAB-AD",
     };
   });
+
   it("Test Fetching a Rate", async () => {
-    const res = await getRate(event, null);
+    const res = await getRate(event);
 
     expect(dynamodbLib.get).toHaveBeenCalled();
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
@@ -35,10 +40,10 @@ describe("Test Get Rate Handler", () => {
   it("Test Fetching a Rate with missing path params", async () => {
     event.pathParameters = null;
 
-    const res = await getRate(event, null);
+    const res = await getRate(event);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   it("Test Fetching a Rate with invalid path params", async () => {
@@ -49,9 +54,9 @@ describe("Test Get Rate Handler", () => {
       measure: "EEE-TT", // invalid measure name
     };
 
-    const res = await getRate(event, null);
+    const res = await getRate(event);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 });

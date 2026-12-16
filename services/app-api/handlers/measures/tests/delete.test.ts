@@ -5,6 +5,10 @@ import dbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
 import { StatusCodes, Errors } from "../../../utils/constants/constants";
 
+jest.mock("../../../libs/authentication", () => ({
+  getUserFromEvent: jest.fn().mockResolvedValue({}),
+}));
+
 jest.mock("../../../libs/dynamodb-lib", () => ({
   delete: jest.fn(),
 }));
@@ -31,7 +35,7 @@ describe("Test Delete Measure Handler", () => {
 
   test("Test unauthorized user attempt (incorrect state)", async () => {
     mockHasStatePermissions.mockImplementation(() => false);
-    const res = await deleteMeasure(event, null);
+    const res = await deleteMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
@@ -39,9 +43,9 @@ describe("Test Delete Measure Handler", () => {
   test("Test missing params", async () => {
     mockHasStatePermissions.mockImplementation(() => false);
     event.pathParameters = null;
-    const res = await deleteMeasure(event, null);
+    const res = await deleteMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test invalid params", async () => {
@@ -52,13 +56,13 @@ describe("Test Delete Measure Handler", () => {
       coreSet: "YLTR",
       measure: "EEE-EE",
     };
-    const res = await deleteMeasure(event, null);
+    const res = await deleteMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test Successful Run of Measure Deletion", async () => {
-    const res = await deleteMeasure(event, null);
+    const res = await deleteMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(res.body).toBeUndefined();

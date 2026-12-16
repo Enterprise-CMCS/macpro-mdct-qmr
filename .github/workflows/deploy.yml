@@ -98,3 +98,27 @@ jobs:
           name: cypress-test-results-${{ github.run_number }}
           path: tests/cypress/screenshots/
           retention-days: 30
+
+  playwright-tests:
+    if: ${{ github.ref_name != 'val' && github.ref_name != 'production' }}
+    runs-on: ubuntu-latest
+    needs: deploy
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - name: Enable Corepack
+        run: corepack enable
+      - name: Run Playwright tests
+        run: |
+          yarn install
+          yarn playwright install --with-deps chromium
+          yarn playwright test --reporter=github,html
+        working-directory: tests
+        env:
+          BASE_URL: ${{ needs.deploy.outputs.application_endpoint }}
+      - name: Upload playwright results
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ failure() }}
+        with:
+          name: playwright-html-report-${{ github.run_number }}
+          path: tests/playwright-report
+          retention-days: 30

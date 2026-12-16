@@ -1,26 +1,11 @@
-import {
-  APIGatewayProxyEvent,
-  CoreSet,
-  CoreSetAbbr,
-  Measure,
-  MeasureStatus,
-} from "../types";
+import { CoreSet, CoreSetAbbr, Measure, MeasureStatuses } from "@qmr/shared";
+import { APIGatewayProxyEvent } from "../types";
 
 export const testEvent: APIGatewayProxyEvent = {
   body: "{}",
   headers: {},
-  httpMethod: "GET",
-  isBase64Encoded: false,
-  multiValueHeaders: {},
-  multiValueQueryStringParameters: {},
-  path: "",
   pathParameters: {},
-  resource: "",
-  stageVariables: null,
   queryStringParameters: {},
-  requestContext: {
-    /* not here */
-  },
 };
 
 export const testCoreSet: CoreSet = {
@@ -43,7 +28,7 @@ export const testMeasure: Measure = {
   lastAltered: 0,
   measure: "",
   state: "",
-  status: MeasureStatus.INCOMPLETE,
+  status: MeasureStatuses.Incomplete,
   year: 2019,
   lastAlteredBy: "",
 };

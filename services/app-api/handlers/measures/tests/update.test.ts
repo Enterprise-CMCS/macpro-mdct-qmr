@@ -6,6 +6,10 @@ import dbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
 import { StatusCodes, Errors } from "../../../utils/constants/constants";
 
+jest.mock("../../../libs/authentication", () => ({
+  getUserFromEvent: jest.fn().mockResolvedValue({ fullName: "branchUser" }),
+}));
+
 jest.mock("../../../libs/dynamodb-lib", () => ({
   __esModule: true,
   default: {
@@ -39,9 +43,9 @@ describe("Test Update Measure Handler", () => {
   test("Test unauthorized user attempt (incorrect state)", async () => {
     mockHasStatePermissions.mockImplementation(() => false);
     event.pathParameters = null;
-    const res = await editMeasure(event, null);
+    const res = await editMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test unauthorized user attempt (incorrect state)", async () => {
@@ -52,14 +56,14 @@ describe("Test Update Measure Handler", () => {
       coreSet: "YLTR",
       measure: "EEE-EE",
     };
-    const res = await editMeasure(event, null);
+    const res = await editMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test request with missing path params", async () => {
     mockHasStatePermissions.mockImplementation(() => false);
-    const res = await editMeasure(event, null);
+    const res = await editMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
@@ -67,7 +71,7 @@ describe("Test Update Measure Handler", () => {
   test("Test Successful Run of Measure Update with Cognito ID", async () => {
     Date.now = jest.fn(() => 20);
 
-    const res = await editMeasure(event, null);
+    const res = await editMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(res.body).toBeUndefined();
@@ -90,7 +94,7 @@ describe("Test Update Measure Handler", () => {
     event.headers = {};
     Date.now = jest.fn(() => 20);
 
-    const res = await editMeasure(event, null);
+    const res = await editMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(res.body).toBeUndefined();
@@ -123,7 +127,7 @@ describe("Test Update Measure Handler", () => {
     (dbLib.get as jest.Mock).mockResolvedValueOnce({ status: "submitted" });
     Date.now = jest.fn(() => 20);
 
-    const res = await editMeasure(mockEvent, null);
+    const res = await editMeasure(mockEvent);
 
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(dbLib.update).toHaveBeenCalledWith({
@@ -158,7 +162,7 @@ describe("Test Update Measure Handler", () => {
     event.body = `{"data": {}, "status": "status", "reporting": "yes", "description": "sample desc", "detailedDescription": "sample detailed desc"}`;
     Date.now = jest.fn(() => 20);
 
-    await editMeasure(event, null);
+    await editMeasure(event);
 
     expect(dbLib.update).toHaveBeenCalledWith({
       TableName: "mock-measure-table",
