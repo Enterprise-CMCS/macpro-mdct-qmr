@@ -1,3 +1,4 @@
+import { CoreSetAbbr } from "@qmr/shared";
 import {
   stateCombinedLoadedList,
   stateLoadedSeparateList,
@@ -11,7 +12,7 @@ export interface CoreSetField {
   type: string;
   label: string;
   loaded?: string[];
-  abbr: string[];
+  abbr: CoreSetAbbr[];
   path?: string;
   exist?: boolean;
   stateList?: string[];
@@ -23,19 +24,19 @@ export const coreSets: CoreSetFields = {
       type: "coreSet",
       label: "Adult",
       loaded: [],
-      abbr: ["ACS"],
+      abbr: [CoreSetAbbr.ACS],
     },
     {
       type: "coreSet",
       label: "Child",
       path: "add-child",
-      abbr: ["CCS"],
+      abbr: [CoreSetAbbr.CCS],
     },
     {
       type: "coreSet",
       label: "Health Home",
       path: "add-hh",
-      abbr: ["HHCS"],
+      abbr: [CoreSetAbbr.HHCS],
     },
   ],
   "2022": [
@@ -43,19 +44,19 @@ export const coreSets: CoreSetFields = {
       type: "coreSet",
       label: "Adult",
       loaded: [],
-      abbr: ["ACS"],
+      abbr: [CoreSetAbbr.ACS],
     },
     {
       type: "coreSet",
       label: "Child",
       path: "add-child",
-      abbr: ["CCS"],
+      abbr: [CoreSetAbbr.CCS],
     },
     {
       type: "coreSet",
       label: "Health Home",
       path: "add-hh",
-      abbr: ["HHCS"],
+      abbr: [CoreSetAbbr.HHCS],
     },
   ],
   "2023": [
@@ -63,19 +64,19 @@ export const coreSets: CoreSetFields = {
       type: "coreSet",
       label: "Adult",
       loaded: [],
-      abbr: ["ACS"],
+      abbr: [CoreSetAbbr.ACS],
     },
     {
       type: "coreSet",
       label: "Child",
       path: "add-child",
-      abbr: ["CCS"],
+      abbr: [CoreSetAbbr.CCS],
     },
     {
       type: "coreSet",
       label: "Health Home",
       path: "add-hh",
-      abbr: ["HHCS"],
+      abbr: [CoreSetAbbr.HHCS],
     },
   ],
   "2024": [
@@ -84,34 +85,34 @@ export const coreSets: CoreSetFields = {
       label: "Adult",
       path: "add-adult",
       loaded: stateCombinedLoadedList["2024"],
-      abbr: ["ACS"],
+      abbr: [CoreSetAbbr.ACS],
     },
     {
       type: "coreSet",
       label: "Adult",
       path: "add-adult",
       loaded: stateLoadedSeparateList("2024"),
-      abbr: ["ACSC", "ACSM"],
+      abbr: [CoreSetAbbr.ACSC, CoreSetAbbr.ACSM],
     },
     {
       type: "coreSet",
       label: "Child",
       path: "add-child",
       loaded: stateCombinedLoadedList["2024"],
-      abbr: ["CCS"],
+      abbr: [CoreSetAbbr.CCS],
     },
     {
       type: "coreSet",
       label: "Child",
       path: "add-child",
       loaded: stateLoadedSeparateList("2024"),
-      abbr: ["CCSC", "CCSM"],
+      abbr: [CoreSetAbbr.CCSC, CoreSetAbbr.CCSM],
     },
     {
       type: "coreSet",
       label: "Health Home",
       path: "add-hh",
-      abbr: ["HHCS"],
+      abbr: [CoreSetAbbr.HHCS],
     },
   ],
   "2025": [
@@ -120,34 +121,34 @@ export const coreSets: CoreSetFields = {
       label: "Adult",
       path: "add-adult",
       loaded: stateCombinedLoadedList["2025"],
-      abbr: ["ACS"],
+      abbr: [CoreSetAbbr.ACS],
     },
     {
       type: "coreSet",
       label: "Adult",
       path: "add-adult",
       loaded: stateLoadedSeparateList("2025"),
-      abbr: ["ACSC", "ACSM"],
+      abbr: [CoreSetAbbr.ACSC, CoreSetAbbr.ACSM],
     },
     {
       type: "coreSet",
       label: "Child",
       path: "add-child",
       loaded: stateCombinedLoadedList["2025"],
-      abbr: ["CCS"],
+      abbr: [CoreSetAbbr.CCS],
     },
     {
       type: "coreSet",
       label: "Child",
       path: "add-child",
       loaded: stateLoadedSeparateList("2025"),
-      abbr: ["CCSC", "CCSM"],
+      abbr: [CoreSetAbbr.CCSC, CoreSetAbbr.CCSM],
     },
     {
       type: "coreSet",
       label: "Health Home",
       path: "add-hh",
-      abbr: ["HHCS"],
+      abbr: [CoreSetAbbr.HHCS],
     },
   ],
   "2026": [
@@ -156,34 +157,34 @@ export const coreSets: CoreSetFields = {
       label: "Adult",
       path: "add-adult",
       loaded: stateCombinedLoadedList["2026"],
-      abbr: ["ACS"],
+      abbr: [CoreSetAbbr.ACS],
     },
     {
       type: "coreSet",
       label: "Adult",
       path: "add-adult",
       loaded: stateLoadedSeparateList("2026"),
-      abbr: ["ACSC", "ACSM"],
+      abbr: [CoreSetAbbr.ACSC, CoreSetAbbr.ACSM],
     },
     {
       type: "coreSet",
       label: "Child",
       path: "add-child",
       loaded: stateCombinedLoadedList["2026"],
-      abbr: ["CCS"],
+      abbr: [CoreSetAbbr.CCS],
     },
     {
       type: "coreSet",
       label: "Child",
       path: "add-child",
       loaded: stateLoadedSeparateList("2026"),
-      abbr: ["CCSC", "CCSM"],
+      abbr: [CoreSetAbbr.CCSC, CoreSetAbbr.CCSM],
     },
     {
       type: "coreSet",
       label: "Health Home",
       path: "add-hh",
-      abbr: ["HHCS"],
+      abbr: [CoreSetAbbr.HHCS],
     },
   ],
   "2027": [
@@ -192,34 +193,34 @@ export const coreSets: CoreSetFields = {
       label: "Adult",
       path: "add-adult",
       loaded: stateCombinedLoadedList["2027"],
-      abbr: ["ACS"],
+      abbr: [CoreSetAbbr.ACS],
     },
     {
       type: "coreSet",
       label: "Adult",
       path: "add-adult",
       loaded: stateLoadedSeparateList("2027"),
-      abbr: ["ACSC", "ACSM"],
+      abbr: [CoreSetAbbr.ACSC, CoreSetAbbr.ACSM],
     },
     {
       type: "coreSet",
       label: "Child",
       path: "add-child",
       loaded: stateCombinedLoadedList["2027"],
-      abbr: ["CCS"],
+      abbr: [CoreSetAbbr.CCS],
     },
     {
       type: "coreSet",
       label: "Child",
       path: "add-child",
       loaded: stateLoadedSeparateList("2027"),
-      abbr: ["CCSC", "CCSM"],
+      abbr: [CoreSetAbbr.CCSC, CoreSetAbbr.CCSM],
     },
     {
       type: "coreSet",
       label: "Health Home",
       path: "add-hh",
-      abbr: ["HHCS"],
+      abbr: [CoreSetAbbr.HHCS],
     },
   ],
 };

@@ -1,371 +1,94 @@
-import { states } from "./utils/constants/constants";
-export interface CoreSet {
-  compoundKey: string;
-  coreSet: CoreSetAbbr;
-  createdAt: number;
-  lastAltered: number;
-  lastAlteredBy?: string;
-  status?: string;
-  progress: {
-    numAvailable: number;
-    numComplete: number;
-  };
-  state: string;
-  submitted: boolean;
-  year: number;
-}
-
-export enum MeasureType {
-  MANDATORY = "Mandatory",
-  PROVISIONAL = "Provisional",
-}
+import {
+  CoreSetAbbr,
+  CoreSetIdentifier,
+  MandatoryTag,
+  MeasureIdentifier,
+  UserRoles,
+} from "@qmr/shared";
+import { states, StatusCodes } from "./utils/constants/constants";
 
 export interface MeasureMetaData {
   type: "A" | "C" | "H";
-  measure: string;
+  measure: MeasureIdentifier;
   autocompleteOnCreation?: boolean;
   placeholder?: boolean;
-  measureType?: MeasureType;
+  measureType?: MandatoryTag;
   /** For which core sets will the measureType be displayed? */
   typeTagForCoreSets?: CoreSetAbbr[];
   stratificationRequired?: CoreSetAbbr[];
-}
-
-export type StandardRateShape = RateNDRShape | RateValueShape;
-
-export interface RateNDRShape {
-  uid?: string;
-  label: string;
-  category?: string;
-  numerator?: string;
-  denominator?: string;
-  rate?: string;
-}
-export const isRateNDRShape = (
-  rate: StandardRateShape
-): rate is RateNDRShape => {
-  return ["numerator", "denominator", "rate"].some((field) => field in rate);
-};
-
-export interface RateValueShape {
-  uid?: string;
-  label: string;
-  value?: string;
-}
-export const isRateValueShape = (
-  rate: StandardRateShape
-): rate is RateValueShape => {
-  return "value" in rate;
-};
-
-export interface Measure {
-  compoundKey: string;
-  coreSet: CoreSetAbbr;
-  createdAt: number;
-  detailedDescription?: string;
-  description?: string;
-  lastAltered: number;
-  lastAlteredBy?: string;
-  measure: string;
-  state: string;
-  status: MeasureStatus;
-  userCreated?: boolean;
-  year: number;
-  placeholder?: boolean;
-  /**
-   * The `autoCompleted`, `measureType`, and `stratificationRequired` properties are not present on
-   * measures in the database; they are set on fetch, according to the
-   * metadata in measureList.ts.
-   */
-  autoCompleted?: boolean;
-  measureType?: MeasureType;
-  /** For which core sets will the measureType be displayed? */
-  typeTagForCoreSets?: CoreSetAbbr[];
-  stratificationRequired?: CoreSetAbbr[];
-  data?: {
-    /**
-     * An array of strings from the `DataSource` enum.
-     * Lists the top-level checkboxes selected for the Data Source question.
-     *
-     * This type is correct as of 2024. Prior years have exceptions:
-     * * The measure FVA-AD (obsolete in 2024) would have a single string
-     *   instead of an array; it would be `"CAHPS 5.1H"` or `"Other"`.
-     * * The measure AUD-CH (obsolete in 2022) could include in its array the
-     *   string `"Other"`, as opposed to the standard `"OtherDataSource"`.
-     */
-    DataSource?: DataSource[];
-    /**
-     * A map of data source keys to sub-objects, which may contain selected
-     * arrays, or string descriptions.
-     *
-     * Certain keys may have selected arrays, other keys may have string
-     * descriptions. No key will ever have both.
-     *
-     * The type definition enumerates the specific keys observed in the wild;
-     * it is complete as of 2024. However there is no mechanism (yet) tying
-     * this type definition to the actual data generation process,
-     * so it may be incomplete for future years. It is probably worthwhile
-     * keeping around (even without such a mechanism), to give concrete
-     * examples of typical data shapes.
-     */
-    DataSourceSelections?: DataSourceSelectionsType;
-    MeasurementSpecification?: MeasurementSpecificationType;
-    PerformanceMeasure?: {
-      rates?: {
-        [key: string]: StandardRateShape[];
-      };
-    };
-    HybridMeasurePopulationIncluded?: string;
-  };
-}
-
-export enum DataSource {
-  Administrative = "AdministrativeData",
-  EHR = "ElectronicHealthRecords",
-  Hybrid = "HybridAdministrativeandMedicalRecordsData",
-  CaseMagementRecordReview = "Casemanagementrecordreview",
-  ECDS = "ElectronicClinicalDataSystemsECDS",
-  Other = "OtherDataSource",
-}
-
-export type DataSourceSelectionsType = {
-  [key in DataSourceSelectedParentKeys]?: {
-    selected?: DataSourceSelectedValueType[];
-  };
-} & {
-  [key in DataSourceDescriptionParentKeys]?: {
-    description?: string;
-  };
-};
-
-enum DataSourceSelectedParentKeys {
-  Admin = "AdministrativeData0",
-  CaseManagementRecordReview = "Casemanagementrecordreview0",
-  Hybrid0 = "HybridAdministrativeandMedicalRecordsData0",
-  Hybrid1 = "HybridAdministrativeandMedicalRecordsData1",
-  /** Only appears for FUA-AD, PQI01-AD, PQI15-AD, in VAL, in 2021. Possibly a bug? */
-  _Admin = "AdministrativeData",
-}
-
-enum DataSourceDescriptionParentKeys {
-  AdminOther = "AdministrativeData0-AdministrativeDataOther",
-  EHR = "ElectronicHealthRecords",
-  HybridAdminOther = "HybridAdministrativeandMedicalRecordsData0-AdministrativeDataOther",
-  HybridOther = "HybridAdministrativeandMedicalRecordsData0-Other",
-  Other = "OtherDataSource",
-  /** Only appears for PC01-AD, in 2021 */
-  _HybridOther = "HybridAdministrativeandMedicalRecordsData0-OtherDataSource",
-  /** Only appears for AUD-CH (obsolete in 2022) */
-  _Other = "Other",
-}
-
-enum DataSourceSelectedValueType {
-  AdminOther = "AdministrativeDataOther",
-  EHR = "ElectronicHealthRecordEHRData",
-  ImmunizationRegistry = "ImmunizationRegistryImmunizationInformationSystemIIS",
-  MMIS = "MedicaidManagementInformationSystemMMIS",
-  Other = "OtherDataSource",
-  Paper = "Paper",
-  VitalRecords = "VitalRecords",
-  /** Renamed in 2023 to `ImmunizationRegistryImmunizationInformationSystemIIS` */
-  _ImmunizationRegistry = "ImmunizationRegistry",
-  /** Only appears for PC01-AD, in 2021 */
-  _Other = "Other",
-}
-
-export enum MeasurementSpecificationType {
-  AHRQ = "AHRQ",
-  AHRQ_NCQA = "AHRQ-NCQA",
-  CMS = "CMS",
-  DQA = "ADA-DQA",
-  HRSA = "HRSA",
-  NCQA_HEDIS = "NCQA/HEDIS",
-  OHSU = "OHSU",
-  OPA = "OPA",
-  Other = "Other",
-  PQA = "PQA",
-  /** Only for AUD-CH (obsolete in 2022) */
-  CDC = "CDC",
-  /** Only for PC01-AD (obsolete in 2022) */
-  TheJointCommission = "TheJointCommission",
-  SAMHSA = "SAMHSA",
 }
 
 export interface RateParameters {
   state: string;
   year: number;
-  coreSet: string;
-  measure: string;
+  coreSet: CoreSetIdentifier;
+  measure: MeasureIdentifier;
 }
 
-/** This type subject to change, if/when we move to a multi-banner system. */
-export interface Banner {
-  key: string;
-  title: string;
-  description: string;
-  link?: string;
-  startDate: number;
-  endDate: number;
-
-  createdAt: number;
-  lastAltered: number;
-  lastAlteredBy?: string;
-}
-
-export enum CoreSetAbbr {
-  ACS = "ACS", // adult
-  ACSM = "ACSM", // adult medicaid
-  ACSC = "ACSC", // adult chip
-  CCS = "CCS", // child
-  CCSM = "CCSM", // child medicaid
-  CCSC = "CCSC", // child chip
-  HHCS = "HHCS", // health homes
-}
-
-export const isCoreSetAbbr = (coreSet: string): coreSet is CoreSetAbbr => {
-  return (
-    Object.values(CoreSetAbbr).includes(coreSet as CoreSetAbbr) ||
-    coreSet.startsWith("HHCS")
-  );
-};
-
-export enum Program {
-  M = "Medicaid",
-  C = "CHIP",
-}
-
-export enum MeasureStatus {
-  COMPLETE = "complete",
-  INCOMPLETE = "incomplete",
-}
-
-export enum UserRoles {
-  ADMIN = "mdctqmr-bor", // "MDCT QMR ADMIN"
-  APPROVER = "mdctqmr-approver", // "MDCT QMR APPROVER"
-  INTERNAL = "mdctqmr-internal-user", // "MDCT QMR INTERNAL USER"
-  HELP_DESK = "mdctqmr-help-desk", // "MDCT QMR HELP DESK USER"
-  STATE_USER = "mdctqmr-state-user", // "MDCT QMR STATE USER"
-}
-
-export enum RequestMethods {
-  POST = "POST",
-  GET = "GET",
-  PUT = "PUT",
-  DELETE = "DELETE",
+export interface User {
+  role: UserRoles;
+  fullName: string;
+  state: (typeof states)[number] | undefined;
+  /** Extracted from event header "cognito-identity-id" */
+  identityId: string | undefined;
 }
 
 /**
- * Abridged copy of the type used by `aws-lambda@1.0.7` (from `@types/aws-lambda@8.10.88`)
- * We only use this one type from the package, and we use only a subset of the
- * properties. Since `aws-lambda` depends on `aws-sdk` (that is, SDK v2),
- * we can save ourselves a big dependency with this small redundancy.
+ * Abridged definition of the type receieved by our lambdas in AWS.
+ * We use only a handful of these properties.
+ *
+ * For official documentation, see https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html#apigateway-example-event
+ *
+ * For more details, see https://github.com/DefinitelyTyped/DefinitelyTyped/blob/97a6cb3f8272fe9915c2152c964e607557906f30/types/aws-lambda/trigger/api-gateway-proxy.d.ts#L135-L148
  */
 export interface APIGatewayProxyEvent {
   body: string | null;
-  headers: EventParameters;
-  multiValueHeaders: EventParameters;
-  httpMethod: string;
-  isBase64Encoded: boolean;
-  path: string;
-  pathParameters: EventParameters | null;
-  queryStringParameters: EventParameters | null;
-  multiValueQueryStringParameters: EventParameters | null;
-  stageVariables: EventParameters | null;
-  /** The context is complicated, and we don't (as of 2023) use it at all. */
-  requestContext: any;
-  resource: string;
+  headers: Record<string, string | undefined>;
+  pathParameters: Record<string, string | undefined> | null;
+  queryStringParameters: Record<string, string | undefined> | null;
+  /* This context is very complex; we won't reproduce the full type here. */
+  requestContext?: any;
 }
 
-export type EventParameters = Record<string, string | undefined>;
+/**
+ * Given an event, pull out all necessary parameters.
+ *
+ * Usually, these extract state and year from the event's pathParameters,
+ * but exact needs will vary from endpoint to endpoint.
+ *
+ * If parsing fails, parsers should log which parameter was missing or invalid.
+ *
+ * At this time none of our endpoints use queryParameters,
+ * but in theory those should be extracted & validated here as well.
+ */
+export type ParameterParser<TParams> = (
+  event: APIGatewayProxyEvent
+) => { allParamsValid: false } | ({ allParamsValid: true } & TParams);
 
 /**
- * This is the shape of data saved to the Rates table.
+ * Represents a request that:
+ *   1. Was made by an authenticated user
+ *   2. Has valid values for all necessary parameters
+ *   3. Has a sanitized body (or none at all)
+ *
+ * This is a more refined object than `APIGatewayProxyEvent`,
+ * which makes no such guarantees.
  */
-export type CombinedRatesTableEntry = RateParameters & {
-  /** This will be `${stateAbbr}${year}${coreSetAbbr}`. Example: `MI2024ACS` */
-  compoundKey: string;
-  lastAltered: number;
-  data: CombinedRatesPayload;
-};
+export interface AuthenticatedRequest<TParams> {
+  body: object | undefined;
+  user: User;
+  parameters: TParams;
+}
 
-export type CombinedRatesPayload = {
-  /**
-   * Lists the data sources the user entered when completing the rate.
-   * Also includes flags indicating how those sources affect the calculation.
-   */
-  DataSources: {
-    Medicaid: DataSourcePayload;
-    CHIP: DataSourcePayload;
-  };
-  /**
-   * Lists all of the rates completed in at least one core set.
-   * If a rate was left empty for both Medicaid and CHIP, it will be omitted.
-   *
-   * This list may not be in sorted order; the frontend re-sorts on render.
-   */
-  Rates: {
-    uid: string;
-    category?: string;
-    label?: string;
-    Medicaid: WeightedRateShape;
-    CHIP: WeightedRateShape;
-    Combined: WeightedRateShape;
-  }[];
-  /**
-   * Certain measures collect numbers outside of the usual
-   * numerator/denominator/rate triplets. Those values are listed here.
-   */
-  AdditionalValues: {
-    uid: string;
-    label: string;
-    Medicaid?: number;
-    CHIP?: number;
-    Combined?: number;
-  }[];
-};
-
-export type DataSourcePayload = {
-  /**
-   * If a measure was reported with "Other" as a data source,
-   * or if it uses an alternative measure specification,
-   * we cannot perform combined rate calculations on it.
-   */
-  isUnusableForCalc: boolean;
-  hasOtherDataSource: boolean;
-  /**
-   * Prior to 2025, data sourced from ECDS was also unusable for combined rates.
-   * So in 2024, when this flag is true, `isUnusableForCalc` will also be true.
-   * In 2025 and on, `isUnusableForCalc` may be false even when this is true.
-   */
-  hasECDSDataSource: boolean;
-  hasOtherSpecification: boolean;
-  /**
-   * If a measure was reported with a hybrid data source,
-   * we must weight the combined rate according to measure populations.
-   */
-  requiresWeightedCalc: boolean;
-  /**
-   * Top-level data source selections.
-   */
-  DataSource: DataSource[];
-  /**
-   * Data source sub-selections and descriptions.
-   */
-  DataSourceSelections: DataSourceSelectionsType;
-};
-
-export type WeightedRateShape = {
-  numerator?: number;
-  denominator?: number;
-  rate?: number;
-  /**
-   * For measures with a hybrid data source, this is the
-   * Measure-Eligible Population. For measures with an admin data source,
-   * this is the denominator for the rate - unless it is overridden by a
-   * user-entered population at the measure level.
-   */
-  population?: number;
-  weightedRate?: number;
-};
+/**
+ * Performs all the necessary operations for an API endpoint. This includes:
+ *   1. Checking user permissions
+ *   2. Validating the request body (if applicable)
+ *   3. Creating, reading, updating, and/or deleting appropriate resources
+ *   4. Returning an HTTP Response (complete with status and headers)
+ */
+export type HandlerLambda<TParams> = (
+  request: AuthenticatedRequest<TParams>
+) => Promise<{ status: StatusCodes; body?: object | string }>;
 
 export type State = (typeof states)[number];

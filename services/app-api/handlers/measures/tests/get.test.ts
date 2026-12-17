@@ -1,5 +1,3 @@
-process.env.MeasuresTable = "SAMPLE TABLE";
-
 import {
   getMeasure,
   listMeasures,
@@ -11,6 +9,10 @@ import dbLib from "../../../libs/dynamodb-lib";
 
 import { testEvent } from "../../../test-util/testEvents";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
+
+jest.mock("../../../libs/authentication", () => ({
+  getUserFromEvent: jest.fn().mockResolvedValue({}),
+}));
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
   get: jest.fn().mockResolvedValue("single measure"),
@@ -44,32 +46,29 @@ describe("Test Get Measure Handlers", () => {
   test("Test getMeasure unauthorized user attempt (incorrect state)", async () => {
     mockHasRolePermissions.mockImplementation(() => true);
     mockHasStatePermissions.mockImplementation(() => false);
-    const res = await getMeasure(event, null);
+    const res = await getMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
   test("Test Fetching a Measure", async () => {
-    const res = await getMeasure(event, null);
+    const res = await getMeasure(event);
 
     expect(res.statusCode).toBe(200);
     expect(res.body).toContain("single measure");
     expect(dbLib.get).toHaveBeenCalledWith({
-      TableName: "SAMPLE TABLE",
-      Key: {
-        compoundKey: "IN2022ACS",
-        measure: "AAB-AD",
-      },
+      TableName: "local-measure",
+      Key: { compoundKey: "IN2022ACS", measure: "AAB-AD" },
     });
   });
 
   test("Test Fetching a Measure with missing params", async () => {
     event.pathParameters = null;
 
-    const res = await getMeasure(event, null);
+    const res = await getMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test Fetching a Measure with invalid params", async () => {
@@ -80,10 +79,10 @@ describe("Test Get Measure Handlers", () => {
       measure: "EEE-EE",
     };
 
-    const res = await getMeasure(event, null);
+    const res = await getMeasure(event);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test listMeasures unauthorized user attempt (incorrect state)", async () => {
@@ -95,7 +94,7 @@ describe("Test Get Measure Handlers", () => {
       coreSet: "ACS",
     };
 
-    const res = await listMeasures(event, null);
+    const res = await listMeasures(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
@@ -103,27 +102,25 @@ describe("Test Get Measure Handlers", () => {
   test("Test Successfully Fetching a List of Measures", async () => {
     event.pathParameters = { coreSet: "ACS", state: "FL", year: "2021" };
 
-    const res = await listMeasures(event, null);
+    const res = await listMeasures(event);
 
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(res.body).toContain("CSQ");
     expect(res.body).toContain("LBW-CH");
     expect(dbLib.queryAll).toHaveBeenCalledWith({
-      TableName: "SAMPLE TABLE",
+      TableName: "local-measure",
       KeyConditionExpression: "compoundKey = :compoundKey",
-      ExpressionAttributeValues: {
-        ":compoundKey": "FL2021ACS",
-      },
+      ExpressionAttributeValues: { ":compoundKey": "FL2021ACS" },
     });
   });
 
   test("Test fetching List of Measures with no Path Parameters", async () => {
     event.pathParameters = null;
 
-    const res = await listMeasures(event, null);
+    const res = await listMeasures(event);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test fetching List of Measures with invalid Path Parameters", async () => {
@@ -133,23 +130,23 @@ describe("Test Get Measure Handlers", () => {
       coreSet: "YLTR",
     };
 
-    const res = await listMeasures(event, null);
+    const res = await listMeasures(event);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test getReportingYears", async () => {
     event.body = `{ "year1": true, "year2": true, "year3": true }`;
 
-    const res = await getReportingYears(event, null);
+    const res = await getReportingYears(event);
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
     expect(res.body).toBe('["2021","2022","2023","2024","2025","2026","2027"]');
   });
 
   test("Test getMeasureListInfo works when called with an empty object", async () => {
-    event.body = `{{}}`;
-    const res = await getMeasureListInfo(event, null);
+    event.body = `{}`;
+    const res = await getMeasureListInfo(event);
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
   });
 });

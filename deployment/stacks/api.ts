@@ -16,7 +16,14 @@ import { DynamoDBTable } from "../constructs/dynamodb-table.ts";
 import { isDefined } from "../utils/misc.ts";
 import { isLocalStack } from "../local/util.ts";
 
-interface CreateApiComponentsProps {
+interface CreateApiGatewayProps {
+  scope: Construct;
+  stage: string;
+  project: string;
+  isDev: boolean;
+}
+
+interface CreateApiLambdasProps {
   scope: Construct;
   stage: string;
   project: string;
@@ -27,34 +34,15 @@ interface CreateApiComponentsProps {
   brokerString: string;
   docraptorApiKey: string;
   kafkaClientId?: string;
+  api: apigateway.RestApi;
+  userPoolId: string;
+  userPoolClientId: string;
 }
 
-export function createApiComponents(props: CreateApiComponentsProps) {
-  const {
-    scope,
-    stage,
-    project,
-    isDev,
-    vpc,
-    kafkaAuthorizedSubnets,
-    tables,
-    brokerString,
-    docraptorApiKey,
-    kafkaClientId,
-  } = props;
+export function createApiGateway(props: CreateApiGatewayProps) {
+  const { scope, stage, project, isDev } = props;
 
   const service = "app-api";
-
-  const kafkaSecurityGroup = new ec2.SecurityGroup(
-    scope,
-    "KafkaSecurityGroup",
-    {
-      vpc,
-      description:
-        "Security Group for streaming functions. Egress all is set by default.",
-      allowAllOutbound: true,
-    }
-  );
 
   const logGroup = new logs.LogGroup(scope, "ApiAccessLogs", {
     removalPolicy: isDev ? RemovalPolicy.DESTROY : RemovalPolicy.RETAIN,
@@ -96,6 +84,65 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     },
   });
 
+  if (!isLocalStack) {
+    const waf = new WafConstruct(
+      scope,
+      "ApiWafConstruct",
+      {
+        name: `${project}-${stage}-${service}`,
+        blockRequestBodyOver8KB: false,
+      },
+      "REGIONAL"
+    );
+
+    new wafv2.CfnWebACLAssociation(scope, "WebACLAssociation", {
+      resourceArn: api.deploymentStage.stageArn,
+      webAclArn: waf.webAcl.attrArn,
+    });
+  }
+
+  const apiGatewayRestApiUrl = api.url.slice(0, -1);
+
+  new CfnOutput(scope, "ApiUrl", {
+    value: apiGatewayRestApiUrl,
+  });
+
+  return {
+    api,
+    restApiId: api.restApiId,
+    apiGatewayRestApiUrl,
+  };
+}
+
+export function createApiLambdas(props: CreateApiLambdasProps) {
+  const {
+    scope,
+    stage,
+    isDev,
+    vpc,
+    kafkaAuthorizedSubnets,
+    tables,
+    brokerString,
+    docraptorApiKey,
+    kafkaClientId,
+    api,
+    userPoolId,
+    userPoolClientId,
+  } = props;
+
+  const service = "app-api";
+
+  const kafkaSecurityGroup = new ec2.SecurityGroup(
+    scope,
+    "KafkaSecurityGroup",
+    {
+      vpc,
+      description:
+        "Security Group for streaming functions. Egress all is set by default.",
+      allowAllOutbound: true,
+    }
+  );
+
   const environment = {
     docraptorApiKey,
     brokerString,
@@ -105,6 +152,8 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     ...Object.fromEntries(
       tables.map((table) => [`${table.node.id}Table`, table.table.tableName])
     ),
+    COGNITO_USER_POOL_ID: userPoolId,
+    COGNITO_USER_POOL_CLIENT_ID: userPoolClientId,
   };
 
   const additionalPolicies = [
@@ -172,7 +221,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "listMeasures", {
     entry: "services/app-api/handlers/measures/get.ts",
     handler: "listMeasures",
-    path: "coreset/{state}/{year}/{coreSet}/measures/list",
+    path: "coreset/{state}/{year}/{coreSet}/measures",
     method: "GET",
     ...commonProps,
   });
@@ -180,7 +229,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "getReportingYears", {
     entry: "services/app-api/handlers/measures/get.ts",
     handler: "getReportingYears",
-    path: "coreset/reportingyears",
+    path: "years",
     method: "GET",
     ...commonProps,
   });
@@ -188,7 +237,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "getMeasureListInfo", {
     entry: "services/app-api/handlers/measures/get.ts",
     handler: "getMeasureListInfo",
-    path: "coreset/measureListInfo",
+    path: "measures",
     method: "GET",
     ...commonProps,
   });
@@ -196,7 +245,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "getMeasure", {
     entry: "services/app-api/handlers/measures/get.ts",
     handler: "getMeasure",
-    path: "coreset/{state}/{year}/{coreSet}/measures/{measure}/get",
+    path: "coreset/{state}/{year}/{coreSet}/measures/{measure}",
     method: "GET",
     ...commonProps,
   });
@@ -204,7 +253,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "createMeasure", {
     entry: "services/app-api/handlers/measures/create.ts",
     handler: "createMeasure",
-    path: "coreset/{state}/{year}/{coreSet}/measures/{measure}/create",
+    path: "coreset/{state}/{year}/{coreSet}/measures/{measure}",
     method: "POST",
     ...commonProps,
   });
@@ -212,7 +261,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "editMeasure", {
     entry: "services/app-api/handlers/measures/update.ts",
     handler: "editMeasure",
-    path: "coreset/{state}/{year}/{coreSet}/measures/{measure}/edit",
+    path: "coreset/{state}/{year}/{coreSet}/measures/{measure}",
     method: "PUT",
     ...commonProps,
   });
@@ -220,7 +269,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "deleteMeasure", {
     entry: "services/app-api/handlers/measures/delete.ts",
     handler: "deleteMeasure",
-    path: "coreset/{state}/{year}/{coreSet}/measures/{measure}/delete",
+    path: "coreset/{state}/{year}/{coreSet}/measures/{measure}",
     method: "DELETE",
     ...commonProps,
   });
@@ -228,7 +277,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "getAllCoreSets", {
     entry: "services/app-api/handlers/coreSets/get.ts",
     handler: "getAllCoreSets",
-    path: "coreset/{state}/{year}/list",
+    path: "coreset/{state}/{year}",
     method: "GET",
     ...commonProps,
   });
@@ -236,7 +285,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "getCoreSet", {
     entry: "services/app-api/handlers/coreSets/get.ts",
     handler: "getCoreSet",
-    path: "coreset/{state}/{year}/{coreSet}/get",
+    path: "coreset/{state}/{year}/{coreSet}",
     method: "GET",
     ...commonProps,
   });
@@ -244,7 +293,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "createCoreSet", {
     entry: "services/app-api/handlers/coreSets/create.ts",
     handler: "createCoreSet",
-    path: "coreset/{state}/{year}/{coreSet}/create",
+    path: "coreset/{state}/{year}/{coreSet}",
     method: "POST",
     ...commonProps,
   });
@@ -252,7 +301,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "editCoreSet", {
     entry: "services/app-api/handlers/coreSets/update.ts",
     handler: "editCoreSet",
-    path: "coreset/{state}/{year}/{coreSet}/edit",
+    path: "coreset/{state}/{year}/{coreSet}",
     method: "PUT",
     ...commonProps,
   });
@@ -260,7 +309,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "deleteCoreSet", {
     entry: "services/app-api/handlers/coreSets/delete.ts",
     handler: "deleteCoreSet",
-    path: "coreset/{state}/{year}/{coreSet}/delete",
+    path: "coreset/{state}/{year}/{coreSet}",
     method: "DELETE",
     ...commonProps,
   });
@@ -268,7 +317,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "getRate", {
     entry: "services/app-api/handlers/rate/get.ts",
     handler: "getRate",
-    path: "rate/{state}/{year}/{coreSet}/{measure}/get",
+    path: "rate/{state}/{year}/{coreSet}/{measure}",
     method: "GET",
     ...commonProps,
   });
@@ -276,7 +325,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
   new Lambda(scope, "getPDF", {
     entry: "services/app-api/handlers/prince/pdf.ts",
     handler: "getPDF",
-    path: "coreset/{state}/{year}/{coreSet}/getPDF",
+    path: "coreset/{state}/{year}/{coreSet}/pdf",
     method: "POST",
     ...commonProps,
     timeout: Duration.seconds(30), // apigateway's max
@@ -300,32 +349,4 @@ export function createApiComponents(props: CreateApiComponentsProps) {
         table.node.id === "CombinedRates"
     ),
   });
-
-  if (!isLocalStack) {
-    const waf = new WafConstruct(
-      scope,
-      "ApiWafConstruct",
-      {
-        name: `${project}-${stage}-${service}`,
-        blockRequestBodyOver8KB: false,
-      },
-      "REGIONAL"
-    );
-
-    new wafv2.CfnWebACLAssociation(scope, "WebACLAssociation", {
-      resourceArn: api.deploymentStage.stageArn,
-      webAclArn: waf.webAcl.attrArn,
-    });
-  }
-
-  const apiGatewayRestApiUrl = api.url.slice(0, -1);
-
-  new CfnOutput(scope, "ApiUrl", {
-    value: apiGatewayRestApiUrl,
-  });
-
-  return {
-    restApiId: api.restApiId,
-    apiGatewayRestApiUrl,
-  };
 }

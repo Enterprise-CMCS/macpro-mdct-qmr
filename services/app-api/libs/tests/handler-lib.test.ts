@@ -1,24 +1,34 @@
 import handlerLib from "../handler-lib";
 import { testEvent } from "../../test-util/testEvents";
 import * as logger from "../debug-lib";
+import { emptyParser } from "../../utils/parseParameters";
+import { User } from "../../types";
+import { getUserFromEvent } from "../authentication";
 
 jest.mock("../debug-lib", () => ({
+  ...jest.requireActual("../debug-lib"),
   init: jest.fn(),
   debug: jest.fn(),
   error: jest.fn(),
   flush: jest.fn(),
 }));
 
-jest.mock("../authorization", () => ({
-  __esModule: true,
+jest.mock("../authentication", () => ({
+  getUserFromEvent: jest.fn(),
 }));
+const mockUser = {} as User;
+jest.mocked(getUserFromEvent).mockResolvedValue(mockUser);
 
 describe("Test Lambda Handler Lib", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   test("Test successful authorized lambda workflow", async () => {
     const testFunc = jest.fn().mockReturnValue({ status: 200, body: "test" });
-    const handler = handlerLib(testFunc);
+    const handler = handlerLib(emptyParser, testFunc);
 
-    const res = await handler(testEvent, null);
+    const res = await handler(testEvent);
 
     expect(res.statusCode).toBe(200);
     expect(res.body).toContain("test");
@@ -32,7 +42,11 @@ describe("Test Lambda Handler Lib", () => {
       })
     );
     expect(logger.flush).toHaveBeenCalled();
-    expect(testFunc).toHaveBeenCalledWith(testEvent, null);
+    expect(testFunc).toHaveBeenCalledWith({
+      body: {},
+      parameters: { allParamsValid: true },
+      user: mockUser,
+    });
   });
 
   test("Test Errored lambda workflow", async () => {
@@ -40,14 +54,18 @@ describe("Test Lambda Handler Lib", () => {
     const testFunc = jest.fn().mockImplementation(() => {
       throw err;
     });
-    const handler = handlerLib(testFunc);
+    const handler = handlerLib(emptyParser, testFunc);
 
-    const res = await handler(testEvent, null);
+    const res = await handler(testEvent);
 
     expect(logger.error).toHaveBeenCalledWith("Error: %O", err);
     expect(logger.flush).toHaveBeenCalled();
     expect(res.statusCode).toBe(500);
     expect(res.body).toContain("Test Error");
-    expect(testFunc).toHaveBeenCalledWith(testEvent, null);
+    expect(testFunc).toHaveBeenCalledWith({
+      body: {},
+      parameters: { allParamsValid: true },
+      user: mockUser,
+    });
   });
 });

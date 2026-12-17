@@ -3,6 +3,10 @@ import { testBanner, proxyEvent } from "./proxyEvent";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
 import dynamoDb from "../../../libs/dynamodb-lib";
 
+jest.mock("../../../libs/authentication", () => ({
+  getUserFromEvent: jest.fn().mockResolvedValue({ identityId: "admin-user" }),
+}));
+
 const mockHasRolePermissions = jest.fn();
 jest.mock("../../../libs/authorization", () => ({
   hasRolePermissions: () => mockHasRolePermissions(),
@@ -25,18 +29,18 @@ describe("Test createBanner API method", () => {
 
   test("Test unauthorized user attempt", async () => {
     mockHasRolePermissions.mockImplementation(() => false);
-    const res = await createBanner(event, null);
+    const res = await createBanner(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
   test("Test Successful Run of Banner Creation", async () => {
-    const res = await createBanner(event, null);
+    const res = await createBanner(event);
     expect(res.statusCode).toBe(StatusCodes.CREATED);
   });
 
   test("Stores a banner without an identity header", async () => {
-    const res = await createBanner(event, null);
+    const res = await createBanner(event);
 
     expect(res.statusCode).toBe(StatusCodes.CREATED);
     expect(dynamoDb.put).toHaveBeenCalledWith({
@@ -45,7 +49,7 @@ describe("Test createBanner API method", () => {
         key: "admin-banner-id",
         createdAt: expect.any(Number),
         lastAltered: expect.any(Number),
-        lastAlteredBy: undefined,
+        lastAlteredBy: "admin-user",
         ...testBanner,
       },
     });
@@ -54,7 +58,7 @@ describe("Test createBanner API method", () => {
   test("Stores the identity header when provided", async () => {
     event.headers["cognito-identity-id"] = "admin-user";
 
-    const res = await createBanner(event, null);
+    const res = await createBanner(event);
 
     expect(res.statusCode).toBe(StatusCodes.CREATED);
     expect(dynamoDb.put).toHaveBeenCalledWith(
@@ -76,7 +80,7 @@ describe("Test createBanner API method", () => {
   ])("Rejects invalid banner fields: %j", async (fields) => {
     event.body = JSON.stringify({ ...testBanner, ...fields });
 
-    const res = await createBanner(event, null);
+    const res = await createBanner(event);
 
     expect(res.statusCode).toBe(StatusCodes.SERVER_ERROR);
     expect(res.body).toContain(Errors.INVALID_DATA);
@@ -85,30 +89,30 @@ describe("Test createBanner API method", () => {
 
   test("Test invalid banner data", async () => {
     event.body = JSON.stringify({ ...testBanner, title: "" });
-    const res = await createBanner(event, null);
+    const res = await createBanner(event);
     expect(res.statusCode).toBe(StatusCodes.SERVER_ERROR);
     expect(res.body).toContain(Errors.INVALID_DATA);
   });
 
   test("Test bannerKey not provided throws bad request error", async () => {
     event.pathParameters = {};
-    const res = await createBanner(event, null);
+    const res = await createBanner(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test bannerKey empty throws bad request error", async () => {
     event.pathParameters = { bannerId: "" };
-    const res = await createBanner(event, null);
+    const res = await createBanner(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
   test("Test bannerKey invalid throws bad request error", async () => {
     event.pathParameters = { bannerId: "bad-banner-id" };
-    const res = await createBanner(event, null);
+    const res = await createBanner(event);
 
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.NO_KEY);
+    expect(res.body).toContain(Errors.MISSING_DATA);
   });
 });

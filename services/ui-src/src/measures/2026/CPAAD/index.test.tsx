@@ -29,19 +29,17 @@ describe(`Test FFY ${year} ${measureAbbr}`, () => {
     clearMocks();
     apiData.useGetMeasureValues = {
       data: {
-        Item: {
-          compoundKey: `${state}${year}${coreSet}${measureAbbr}`,
-          coreSet,
-          createdAt: 1642517935305,
-          description,
-          lastAltered: 1642517935305,
-          lastAlteredBy: "undefined",
-          measure: measureAbbr,
-          state,
-          status: "incomplete",
-          year,
-          data: {},
-        },
+        compoundKey: `${state}${year}${coreSet}${measureAbbr}`,
+        coreSet,
+        createdAt: 1642517935305,
+        description,
+        lastAltered: 1642517935305,
+        lastAlteredBy: "undefined",
+        measure: measureAbbr,
+        state,
+        status: "incomplete",
+        year,
+        data: {},
       },
       isLoading: false,
       refetch: jest.fn(),
@@ -89,7 +87,7 @@ describe(`Test FFY ${year} ${measureAbbr}`, () => {
   });
 
   it("shows corresponding questions if yes to reporting then ", async () => {
-    apiData.useGetMeasureValues.data.Item.data = completedMeasureData;
+    apiData.useGetMeasureValues.data.data = completedMeasureData;
     useApiMock(apiData);
     renderWithHookForm(component);
     expect(screen.queryByTestId("data-source")).toBeInTheDocument();
@@ -99,7 +97,7 @@ describe(`Test FFY ${year} ${measureAbbr}`, () => {
   });
 
   it("does not show corresponding questions if no to reporting then ", async () => {
-    apiData.useGetMeasureValues.data.Item.data = notReportingData;
+    apiData.useGetMeasureValues.data.data = notReportingData;
     useApiMock(apiData);
     renderWithHookForm(component);
     expect(screen.queryByTestId("status-of-data")).not.toBeInTheDocument();

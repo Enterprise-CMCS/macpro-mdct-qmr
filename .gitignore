@@ -23,3 +23,5 @@ cdk.context.json
 **/.yarn/*
 services/ui-src/public/env-config.ts
 .vscode/settings.json
+services/*/coverage
+tests/e2e/.auth

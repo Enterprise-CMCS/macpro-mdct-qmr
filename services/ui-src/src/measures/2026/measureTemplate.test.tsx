@@ -45,19 +45,17 @@ describe("Measure Template tests", () => {
     beforeEach(() => {
       apiData.useGetMeasureValues = {
         data: {
-          Item: {
-            compoundKey: `${state}${year}${coreSet}${measureAbbr}`,
-            coreSet,
-            createdAt: 1642517935305,
-            description,
-            lastAltered: 1642517935305,
-            lastAlteredBy: "undefined",
-            measure: measureAbbr,
-            state,
-            status: "incomplete",
-            year,
-            data: {},
-          },
+          compoundKey: `${state}${year}${coreSet}${measureAbbr}`,
+          coreSet,
+          createdAt: 1642517935305,
+          description,
+          lastAltered: 1642517935305,
+          lastAlteredBy: "undefined",
+          measure: measureAbbr,
+          state,
+          status: "incomplete",
+          year,
+          data: {},
         },
         isLoading: false,
         refetch: jest.fn(),
@@ -115,7 +113,7 @@ describe("Measure Template tests", () => {
     });
 
     it("shows corresponding questions if yes to reporting then ", async () => {
-      apiData.useGetMeasureValues.data.Item.data = completedMeasureData;
+      apiData.useGetMeasureValues.data.data = completedMeasureData;
       useApiMock(apiData);
       await act(async () => {
         renderWithHookForm(component);
@@ -132,7 +130,7 @@ describe("Measure Template tests", () => {
     });
 
     it("does not show corresponding questions if no to reporting then ", async () => {
-      apiData.useGetMeasureValues.data.Item.data = notReportingData;
+      apiData.useGetMeasureValues.data.data = notReportingData;
       useApiMock(apiData);
       await act(async () => {
         renderWithHookForm(component);
@@ -149,7 +147,7 @@ describe("Measure Template tests", () => {
     });
 
     it("shows corresponding components and hides others when primary measure is selected", async () => {
-      apiData.useGetMeasureValues.data.Item.data = completedMeasureData;
+      apiData.useGetMeasureValues.data.data = completedMeasureData;
       useApiMock(apiData);
       await act(async () => {
         renderWithHookForm(component);
@@ -162,7 +160,7 @@ describe("Measure Template tests", () => {
     });
 
     it("shows corresponding components and hides others when primary measure is NOT selected", async () => {
-      apiData.useGetMeasureValues.data.Item.data = OPMData;
+      apiData.useGetMeasureValues.data.data = OPMData;
       useApiMock(apiData);
       await act(async () => {
         renderWithHookForm(component);
@@ -177,7 +175,7 @@ describe("Measure Template tests", () => {
     });
 
     it("shows OMS when performance measure data has been entered", async () => {
-      apiData.useGetMeasureValues.data.Item.data = completedMeasureData;
+      apiData.useGetMeasureValues.data.data = completedMeasureData;
       useApiMock(apiData);
       await act(async () => {
         renderWithHookForm(component);
@@ -185,7 +183,7 @@ describe("Measure Template tests", () => {
       expect(screen.queryByTestId("OMS"));
     });
     it("does not show OMS when performance measure data has been entered", async () => {
-      apiData.useGetMeasureValues.data.Item.data = notReportingData;
+      apiData.useGetMeasureValues.data.data = notReportingData;
       useApiMock(apiData);
       await act(async () => {
         renderWithHookForm(component);
@@ -312,19 +310,17 @@ describe("Measure Template tests", () => {
     beforeEach(() => {
       apiData.useGetMeasureValues = {
         data: {
-          Item: {
-            compoundKey: `${state}${year}${coreSet}${measureAbbr}`,
-            coreSet,
-            createdAt: 1642517935305,
-            description,
-            lastAltered: 1642517935305,
-            lastAlteredBy: "undefined",
-            measure: measureAbbr,
-            state,
-            status: "incomplete",
-            year,
-            data: {},
-          },
+          compoundKey: `${state}${year}${coreSet}${measureAbbr}`,
+          coreSet,
+          createdAt: 1642517935305,
+          description,
+          lastAltered: 1642517935305,
+          lastAlteredBy: "undefined",
+          measure: measureAbbr,
+          state,
+          status: "incomplete",
+          year,
+          data: {},
         },
         isLoading: false,
         refetch: jest.fn(),
@@ -352,7 +348,7 @@ describe("Measure Template tests", () => {
     });
 
     it("shows 'Ages 65 to 74' dual-eligible warning when ages 65-74 data is present and dual-eligible is unchecked", async () => {
-      apiData.useGetMeasureValues.data.Item.data = {
+      apiData.useGetMeasureValues.data.data = {
         MeasurementSpecification: "NCQA/HEDIS",
         DidReport: "yes",
         PerformanceMeasure: {
@@ -381,7 +377,7 @@ describe("Measure Template tests", () => {
     });
 
     it("does not show dual-eligible warning when data is only present for ages 52-64", async () => {
-      apiData.useGetMeasureValues.data.Item.data = {
+      apiData.useGetMeasureValues.data.data = {
         MeasurementSpecification: "NCQA/HEDIS",
         DidReport: "yes",
         PerformanceMeasure: {

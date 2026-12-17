@@ -1,18 +1,34 @@
 import { logger } from "../libs/debug-lib";
-import { APIGatewayProxyEvent, isCoreSetAbbr } from "../types";
+import {
+  CoreSetIdentifier,
+  isCoreSetIdentifier,
+  MeasureIdentifier,
+} from "@qmr/shared";
+import { APIGatewayProxyEvent, ParameterParser } from "../types";
 import { isBannerId, isState, isValidYear, isMeasure } from "./filters";
+import { states } from "./constants/constants";
 
-export const parseBannerParameters = (event: APIGatewayProxyEvent) => {
+export const emptyParser: ParameterParser<{}> = (_) => ({
+  allParamsValid: true,
+});
+
+export const parseBannerParameters: ParameterParser<{
+  bannerId: string;
+}> = (event) => {
   const { bannerId } = event.pathParameters ?? {};
 
   if (!bannerId || !isBannerId(bannerId)) {
     logger.warn("Invalid or missing banner id in path");
-    return null;
+    return { allParamsValid: false as const };
   }
-  return bannerId;
+
+  return { allParamsValid: true as const, bannerId };
 };
 
-export const parseStateAndYearParameters = (event: APIGatewayProxyEvent) => {
+export const parseStateAndYearParameters: ParameterParser<{
+  state: (typeof states)[number];
+  year: number;
+}> = (event) => {
   const { state, year } = event.pathParameters ?? {};
 
   if (!state || !isState(state)) {
@@ -26,7 +42,11 @@ export const parseStateAndYearParameters = (event: APIGatewayProxyEvent) => {
   return { allParamsValid: true as const, state, year: parseInt(year) };
 };
 
-export const parseCoreSetParameters = (event: APIGatewayProxyEvent) => {
+export const parseCoreSetParameters: ParameterParser<{
+  state: (typeof states)[number];
+  year: number;
+  coreSet: CoreSetIdentifier;
+}> = (event) => {
   const { state, year, coreSet } = event.pathParameters ?? {};
 
   if (!state || !isState(state)) {
@@ -37,7 +57,7 @@ export const parseCoreSetParameters = (event: APIGatewayProxyEvent) => {
     logger.warn("Invalid or missing year in path");
     return { allParamsValid: false as const };
   }
-  if (!coreSet || !isCoreSetAbbr(coreSet)) {
+  if (!coreSet || !isCoreSetIdentifier(coreSet)) {
     logger.warn("Invalid or missing coreset in path");
     return { allParamsValid: false as const };
   }
@@ -49,7 +69,12 @@ export const parseCoreSetParameters = (event: APIGatewayProxyEvent) => {
   };
 };
 
-export const parseMeasureParameters = (event: APIGatewayProxyEvent) => {
+export const parseMeasureParameters: ParameterParser<{
+  state: (typeof states)[number];
+  year: number;
+  coreSet: CoreSetIdentifier;
+  measure: MeasureIdentifier;
+}> = (event: APIGatewayProxyEvent) => {
   const { state, year, coreSet, measure } = event.pathParameters ?? {};
 
   if (!state || !isState(state)) {
@@ -60,7 +85,7 @@ export const parseMeasureParameters = (event: APIGatewayProxyEvent) => {
     logger.warn("Invalid or missing year in path");
     return { allParamsValid: false as const };
   }
-  if (!coreSet || !isCoreSetAbbr(coreSet)) {
+  if (!coreSet || !isCoreSetIdentifier(coreSet)) {
     logger.warn("Invalid or missing coreset in path");
     return { allParamsValid: false as const };
   }

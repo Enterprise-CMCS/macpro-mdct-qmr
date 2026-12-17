@@ -173,7 +173,7 @@ describe("stratification reminder banner", () => {
     useParamsSpy.mockReturnValue({ state: "OH", coreSetId: "ACSM", year });
     renderMeasureWrapper(
       { measureId: "AMM-AD", year },
-      { useGetMeasureValues: { data: { Item: { stratificationRequired } } } }
+      { useGetMeasureValues: { data: { stratificationRequired } } }
     );
   };
 

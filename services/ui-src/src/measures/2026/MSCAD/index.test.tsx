@@ -35,19 +35,17 @@ describe(`Test FFY ${year} ${measureAbbr}`, () => {
     clearMocks();
     apiData.useGetMeasureValues = {
       data: {
-        Item: {
-          compoundKey: `${state}${year}${coreSet}${measureAbbr}`,
-          coreSet,
-          createdAt: 1642517935305,
-          description,
-          lastAltered: 1642517935305,
-          lastAlteredBy: "undefined",
-          measure: measureAbbr,
-          state,
-          status: "incomplete",
-          year,
-          data: {},
-        },
+        compoundKey: `${state}${year}${coreSet}${measureAbbr}`,
+        coreSet,
+        createdAt: 1642517935305,
+        description,
+        lastAltered: 1642517935305,
+        lastAlteredBy: "undefined",
+        measure: measureAbbr,
+        state,
+        status: "incomplete",
+        year,
+        data: {},
       },
       isLoading: false,
       refetch: jest.fn(),
@@ -95,7 +93,7 @@ describe(`Test FFY ${year} ${measureAbbr}`, () => {
   });
 
   it("shows corresponding questions if yes to reporting then ", async () => {
-    apiData.useGetMeasureValues.data.Item.data = completedMeasureData;
+    apiData.useGetMeasureValues.data.data = completedMeasureData;
     useApiMock(apiData);
     renderWithHookForm(component);
     expect(screen.queryByTestId("status-of-data")).not.toBeInTheDocument();
@@ -107,7 +105,7 @@ describe(`Test FFY ${year} ${measureAbbr}`, () => {
   });
 
   it("does not show corresponding questions if no to reporting then ", async () => {
-    apiData.useGetMeasureValues.data.Item.data = notReportingData;
+    apiData.useGetMeasureValues.data.data = notReportingData;
     useApiMock(apiData);
     renderWithHookForm(component);
     expect(screen.queryByTestId("status-of-data")).not.toBeInTheDocument();
@@ -119,7 +117,7 @@ describe(`Test FFY ${year} ${measureAbbr}`, () => {
   });
 
   it("shows corresponding components and hides others when primary measure is selected", async () => {
-    apiData.useGetMeasureValues.data.Item.data = completedMeasureData;
+    apiData.useGetMeasureValues.data.data = completedMeasureData;
     useApiMock(apiData);
     renderWithHookForm(component);
     expect(screen.queryByTestId("performance-measure")).toBeInTheDocument();
@@ -127,7 +125,7 @@ describe(`Test FFY ${year} ${measureAbbr}`, () => {
   });
 
   it("shows corresponding components and hides others when primary measure is NOT selected", async () => {
-    apiData.useGetMeasureValues.data.Item.data = OPMData;
+    apiData.useGetMeasureValues.data.data = OPMData;
     useApiMock(apiData);
     renderWithHookForm(component);
     expect(screen.queryByTestId("OPM"));
@@ -135,13 +133,13 @@ describe(`Test FFY ${year} ${measureAbbr}`, () => {
   });
 
   it("shows OMS when performance measure data has been entered", async () => {
-    apiData.useGetMeasureValues.data.Item.data = completedMeasureData;
+    apiData.useGetMeasureValues.data.data = completedMeasureData;
     useApiMock(apiData);
     renderWithHookForm(component);
     expect(screen.queryByTestId("OMS"));
   });
   it("does not show OMS when performance measure data has been entered", async () => {
-    apiData.useGetMeasureValues.data.Item.data = notReportingData;
+    apiData.useGetMeasureValues.data.data = notReportingData;
     useApiMock(apiData);
     renderWithHookForm(component);
     expect(screen.queryByTestId("OMS")).not.toBeInTheDocument();

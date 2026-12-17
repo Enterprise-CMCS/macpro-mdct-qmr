@@ -19,7 +19,8 @@
     "@aws-sdk/client-dynamodb": "~3.1058.0",
     "@aws-sdk/lib-dynamodb": "~3.1058.0",
     "@aws-sdk/util-dynamodb": "~3.996.2",
-    "jwt-decode": "^3.1.2",
+    "@qmr/shared": "workspace:*",
+    "aws-jwt-verify": "^5.2.1",
     "kafkajs": "^2.2.4",
     "prompt-sync": "^4.2.0",
     "sanitize-html": "^2.18.0",
@@ -62,7 +63,9 @@
       "util",
       "storage"
     ],
-    "setupFilesAfterEnv": [],
+    "setupFilesAfterEnv": [
+      "./test-util/setupTests.ts"
+    ],
     "testTimeout": 33000,
     "transform": {
       "^.+\\.(t|j)sx?$": "ts-jest"

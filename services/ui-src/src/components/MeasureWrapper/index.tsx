@@ -18,7 +18,14 @@ import {
 import { v4 as uuidv4 } from "uuid";
 import * as QMR from "components";
 import { useGetMeasure, useUpdateMeasure } from "hooks/api";
-import { CoreSetAbbr, MeasureStatus } from "types";
+import {
+  abbreviationFor,
+  CoreSetAbbr,
+  CoreSetIdentifier,
+  MeasureStatus,
+  MeasureStatuses,
+  parseCoreSet,
+} from "@qmr/shared";
 import { areObjectsDifferent, areSomeRatesCompleted } from "utils/form";
 import * as DC from "dataConstants";
 import { useUser } from "hooks/authHooks";
@@ -167,14 +174,9 @@ export const MeasureWrapper = ({
   };
 
   // setup default values for core set, as delivery system uses this to pregen the labeled portion of the table
-  const coreSet = (params.coreSetId?.split("_")?.[0] ??
-    params.coreSetId ??
-    "ACS") as CoreSetAbbr;
-  const defaultVals = params.coreSetId
-    ? defaultData?.[
-        (params.coreSetId?.split("_")?.[0] ?? params.coreSetId) as CoreSetAbbr
-      ]
-    : undefined;
+  const [coreSetAbbr, spaId] = parseCoreSet(params.coreSetId);
+  const coreSet = coreSetAbbr ?? CoreSetAbbr.ACS;
+  const defaultVals = params.coreSetId ? defaultData?.[coreSet] : undefined;
   // check what type of core set we deal with for data driven rendering
   let type: "CH" | "AD" | "HH" = "AD";
   if (
@@ -211,14 +213,13 @@ export const MeasureWrapper = ({
   const { mutate: updateMeasure, isPending: mutationRunning } =
     useUpdateMeasure();
   const {
-    data: apiData,
+    data: measureData,
     isLoading: loadingData,
     refetch,
   } = useGetMeasure({
-    coreSet: params.coreSetId as CoreSetAbbr,
+    coreSet: params.coreSetId as CoreSetIdentifier,
     measure: measureId,
   });
-  const measureData = apiData?.Item;
   const { detailedDescription, stratificationRequired } = measureData || {};
 
   const { coreSetId } = useParams();
@@ -235,22 +236,19 @@ export const MeasureWrapper = ({
     // reset core set qualifier data to use the default values for table rendering
     if (
       !methods.formState.isDirty &&
-      !apiData?.Item?.data &&
-      apiData?.Item?.measure === "CSQ"
+      !measureData?.data &&
+      measureData?.measure === "CSQ"
     ) {
+      const coreSetAbbr = abbreviationFor(coreSetId);
       methods.reset(
-        coreSetId
-          ? defaultData?.[
-              (coreSetId?.split("_")?.[0] ?? coreSetId) as CoreSetAbbr
-            ]?.formData
-          : undefined
+        coreSetAbbr ? defaultData?.[coreSetAbbr]?.formData : undefined
       );
     }
     // default loaded data reset
     else {
-      methods.reset(apiData?.Item?.data);
+      methods.reset(measureData?.data);
     }
-  }, [apiData, methods, defaultData, coreSetId]);
+  }, [measureData, methods, defaultData, coreSetId]);
 
   const handleValidation = (data: any) => {
     setValidating(true);
@@ -280,7 +278,7 @@ export const MeasureWrapper = ({
       updateMeasure(
         {
           data,
-          status: MeasureStatus.INCOMPLETE,
+          status: MeasureStatuses.Incomplete,
           reporting: handleReportingResponse(data),
         },
         {
@@ -305,7 +303,7 @@ export const MeasureWrapper = ({
   const handleClear = () => {
     submitDataToServer({
       data: {},
-      status: MeasureStatus.INCOMPLETE,
+      status: MeasureStatuses.Incomplete,
       reporting: undefined,
       callback: () => {
         navigate(-1);
@@ -340,7 +338,7 @@ export const MeasureWrapper = ({
 
   const submitDataToServer = ({
     data,
-    status = MeasureStatus.COMPLETE,
+    status = MeasureStatuses.Complete,
     callback,
     reporting,
   }: {
@@ -421,8 +419,8 @@ export const MeasureWrapper = ({
   };
 
   const breadCrumbName =
-    separatedCoreSet?.[params.coreSetId] ??
-    `- ${formatTitle(apiData?.Item?.description)}`;
+    separatedCoreSet?.[params.coreSetId as keyof typeof separatedCoreSet] ??
+    `- ${formatTitle(measureData?.description)}`;
 
   // Individual Measures -> "AAB-CH - Medicaid: Child Core Set Measures - 2025 QMR"
   const tabTitle = (() => {
@@ -435,8 +433,7 @@ export const MeasureWrapper = ({
     }
 
     // For Health Home Core Sets, use SPA
-    if (coreSet === CoreSetAbbr.HHCS && params.coreSetId?.includes("_")) {
-      const spaId = params.coreSetId.split("_")[1];
+    if (coreSet === CoreSetAbbr.HHCS && spaId) {
       const spa = SPA[year]?.find(
         (s: any) => s.id === spaId && s.state === params.state
       );
@@ -494,7 +491,7 @@ export const MeasureWrapper = ({
             path: `/${params.state}/${year}/${params.coreSetId}/${measureId}`,
             name:
               defaultVals?.title ??
-              `${measureId} ${apiData?.Item ? breadCrumbName : ""}`,
+              `${measureId} ${measureData ? breadCrumbName : ""}`,
           },
         ]}
         buttons={
@@ -502,7 +499,7 @@ export const MeasureWrapper = ({
             isLoading={mutationRunning}
             handleSave={methods.handleSubmit(handleSave)}
             lastAltered={measureData?.data && measureData?.lastAltered}
-            isSubmitted={measureData?.status === MeasureStatus.COMPLETE}
+            isSubmitted={measureData?.status === MeasureStatuses.Complete}
             isAutoCompletedMeasure={autocompleteOnCreation}
           />
         }
@@ -525,7 +522,7 @@ export const MeasureWrapper = ({
                   {measureId !== "CSQ" && (
                     <>
                       {Object.keys(separatedCoreSet ?? []).includes(
-                        params.coreSetId as CoreSetAbbr
+                        params.coreSetId as CoreSetIdentifier
                       ) && (
                         <CUI.Heading as="h1" size="md" mb={6}>
                           {measureId}: {formatTitle()}
