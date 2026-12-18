@@ -1,44 +1,51 @@
 import { User } from "../../types";
-import { hasStatePermissions, hasRolePermissions } from "../authorization";
+import { canReadStateData, canWriteStateData } from "../authorization";
 import { UserRoles } from "@qmr/shared";
 
-describe("hasRolePermissions checks if the user has one of a given set of roles", () => {
-  test("returns true when user role matches single given role", () => {
-    const user = { role: UserRoles.ADMIN } as User;
-    expect(hasRolePermissions(user, [UserRoles.ADMIN])).toEqual(true);
+describe("authorization helper functions", () => {
+  describe("canReadStateData", () => {
+    it("should allow non-state users", () => {
+      for (let role of [
+        UserRoles.ADMIN,
+        UserRoles.APPROVER,
+        UserRoles.HELP_DESK,
+        UserRoles.INTERNAL,
+      ]) {
+        expect(canReadStateData({ role } as User, "CO")).toBeTruthy();
+      }
+    });
+
+    it("should allow state users of the same state", () => {
+      const user = { role: UserRoles.STATE_USER, state: "CO" } as User;
+      expect(canReadStateData(user, "CO")).toBeTruthy();
+    });
+
+    it("should forbid state users of a different state", () => {
+      const user = { role: UserRoles.STATE_USER, state: "TX" } as User;
+      expect(canReadStateData(user, "CO")).toBeFalsy();
+    });
   });
 
-  test("returns true when user role is one of a set of given roles", () => {
-    const user = { role: UserRoles.ADMIN } as User;
-    expect(
-      hasRolePermissions(user, [UserRoles.ADMIN, UserRoles.STATE_USER])
-    ).toEqual(true);
-  });
+  describe("canWriteStateData", () => {
+    it("should forbid non-state users", () => {
+      for (let role of [
+        UserRoles.ADMIN,
+        UserRoles.APPROVER,
+        UserRoles.HELP_DESK,
+        UserRoles.INTERNAL,
+      ]) {
+        expect(canWriteStateData({ role } as User, "CO")).toBeFalsy();
+      }
+    });
 
-  test("returns false when the asked for role is the given role", () => {
-    const user = { role: UserRoles.ADMIN } as User;
-    expect(hasRolePermissions(user, [UserRoles.STATE_USER])).toEqual(false);
-  });
-});
+    it("should allow state users of the same state", () => {
+      const user = { role: UserRoles.STATE_USER, state: "CO" } as User;
+      expect(canWriteStateData(user, "CO")).toBeTruthy();
+    });
 
-describe("hasStatePermissions checks if the user's state matches event's state", () => {
-  test("returns true when user's state matches event's state", () => {
-    const user = { role: UserRoles.STATE_USER, state: "MN" } as User;
-    expect(hasStatePermissions(user, "MN")).toEqual(true);
-  });
-
-  test("returns false if user role is not state user", () => {
-    const user = { role: UserRoles.INTERNAL, state: "MN" } as User;
-    expect(hasStatePermissions(user, "MN")).toEqual(false);
-  });
-
-  test("returns false if user doesn't have a state", () => {
-    const user = { role: UserRoles.STATE_USER } as User;
-    expect(hasStatePermissions(user, "MN")).toEqual(false);
-  });
-
-  test("returns false if user's state doesn't match event's state", () => {
-    const user = { role: UserRoles.STATE_USER, state: "PA" } as User;
-    expect(hasStatePermissions(user, "MN")).toEqual(false);
+    it("should forbid state users of a different state", () => {
+      const user = { role: UserRoles.STATE_USER, state: "TX" } as User;
+      expect(canWriteStateData(user, "CO")).toBeFalsy();
+    });
   });
 });

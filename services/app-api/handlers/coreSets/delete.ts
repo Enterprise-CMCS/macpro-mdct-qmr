@@ -4,7 +4,7 @@ import {
   deleteMeasureFromTable,
   getMeasuresFromTable,
 } from "../../storage/measures";
-import { hasStatePermissions } from "../../libs/authorization";
+import { canWriteStateData } from "../../libs/authorization";
 import { CoreSetIdentifier } from "@qmr/shared";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseCoreSetParameters } from "../../utils/parseParameters";
@@ -14,8 +14,7 @@ export const deleteCoreSet = handler(
   async (request) => {
     const { state, year, coreSet } = request.parameters;
 
-    // action limited to state users from corresponding state
-    if (!hasStatePermissions(request.user, state)) {
+    if (!canWriteStateData(request.user, state)) {
       return {
         status: StatusCodes.UNAUTHORIZED,
         body: Errors.UNAUTHORIZED,

@@ -5,12 +5,9 @@ import {
 } from "../../storage/coreSets";
 import { updateCoreSetProgress } from "../../libs/updateCoreProgress";
 import { createCoreSetAndMeasures } from "./create";
-import {
-  hasRolePermissions,
-  hasStatePermissions,
-} from "../../libs/authorization";
+import { canReadStateData } from "../../libs/authorization";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
-import { CoreSetAbbr, CoreSetIdentifier, UserRoles } from "@qmr/shared";
+import { CoreSetAbbr, CoreSetIdentifier } from "@qmr/shared";
 import { CoreSetField, coreSets } from "../../libs/coreSetByYearPreloaded";
 import {
   parseStateAndYearParameters,
@@ -21,19 +18,13 @@ export const getAllCoreSets = handler(
   parseStateAndYearParameters,
   async (request) => {
     const { state, year } = request.parameters;
-    // action limited to any admin type user and state users from corresponding state
-    const isStateUser = hasRolePermissions(request.user, [
-      UserRoles.STATE_USER,
-    ]);
-    if (isStateUser) {
-      const isFromCorrespondingState = hasStatePermissions(request.user, state);
-      if (!isFromCorrespondingState) {
-        return {
-          status: StatusCodes.UNAUTHORIZED,
-          body: Errors.UNAUTHORIZED,
-        };
-      }
-    } // if not state user, can safely assume admin type user due to baseline handler protections
+
+    if (!canReadStateData(request.user, state)) {
+      return {
+        status: StatusCodes.UNAUTHORIZED,
+        body: Errors.UNAUTHORIZED,
+      };
+    }
 
     // using coreSetByYear to see if it's a year that should have coresets generated from login
     const coreSetsByYear = coreSets[
@@ -84,17 +75,12 @@ export const getAllCoreSets = handler(
 export const getCoreSet = handler(parseCoreSetParameters, async (request) => {
   const { year, state, coreSet } = request.parameters;
 
-  // action limited to any admin type user and state users from corresponding state
-  const isStateUser = hasRolePermissions(request.user, [UserRoles.STATE_USER]);
-  if (isStateUser) {
-    const isFromCorrespondingState = hasStatePermissions(request.user, state);
-    if (!isFromCorrespondingState) {
-      return {
-        status: StatusCodes.UNAUTHORIZED,
-        body: Errors.UNAUTHORIZED,
-      };
-    }
-  } // if not state user, can safely assume admin type user due to baseline handler protections
+  if (!canReadStateData(request.user, state)) {
+    return {
+      status: StatusCodes.UNAUTHORIZED,
+      body: Errors.UNAUTHORIZED,
+    };
+  }
 
   const queryValue = await getCoreSetFromTable({ state, year, coreSet });
   return {

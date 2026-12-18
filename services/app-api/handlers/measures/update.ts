@@ -4,7 +4,7 @@ import {
   updateCoreSetInTable,
 } from "../../storage/coreSets";
 import { updateMeasureInTable } from "../../storage/measures";
-import { hasStatePermissions } from "../../libs/authorization";
+import { canWriteStateData } from "../../libs/authorization";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseMeasureParameters } from "../../utils/parseParameters";
 import { calculateAndPutRate } from "../rate/rateCalculations";
@@ -12,8 +12,7 @@ import { calculateAndPutRate } from "../rate/rateCalculations";
 export const editMeasure = handler(parseMeasureParameters, async (request) => {
   const { state, year, coreSet, measure } = request.parameters;
 
-  // action limited to state users from corresponding state
-  if (!hasStatePermissions(request.user, state)) {
+  if (!canWriteStateData(request.user, state)) {
     return {
       status: StatusCodes.UNAUTHORIZED,
       body: Errors.UNAUTHORIZED,

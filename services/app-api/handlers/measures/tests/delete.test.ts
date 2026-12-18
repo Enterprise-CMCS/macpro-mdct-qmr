@@ -4,25 +4,27 @@ import { deleteMeasure } from "../delete";
 import dbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
 import { StatusCodes, Errors } from "../../../utils/constants/constants";
+import { getUserFromEvent } from "../../../libs/authentication";
+import { UserRoles } from "@qmr/shared";
+import { User } from "../../../types";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({}),
+  getUserFromEvent: jest.fn(),
 }));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({
+  role: UserRoles.STATE_USER,
+  state: "IN",
+} as User);
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
   delete: jest.fn(),
-}));
-
-const mockHasStatePermissions = jest.fn();
-jest.mock("../../../libs/authorization", () => ({
-  hasStatePermissions: () => mockHasStatePermissions(),
 }));
 
 const event = { ...testEvent };
 
 describe("Test Delete Measure Handler", () => {
   beforeEach(() => {
-    mockHasStatePermissions.mockImplementation(() => true);
     event.headers = { "cognito-identity-id": "test" };
     event.body = `{"data": {}, "description": "sample desc"}`;
     event.pathParameters = {
@@ -34,14 +36,23 @@ describe("Test Delete Measure Handler", () => {
   });
 
   test("Test unauthorized user attempt (incorrect state)", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.STATE_USER,
+      state: "CO",
+    } as User);
+    const res = await deleteMeasure(event);
+    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.body).toContain(Errors.UNAUTHORIZED);
+  });
+
+  test("Test unauthorized user attempt (incorrect role)", async () => {
+    mockGetUser.mockResolvedValueOnce({ role: UserRoles.ADMIN } as User);
     const res = await deleteMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
   test("Test missing params", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
     event.pathParameters = null;
     const res = await deleteMeasure(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
@@ -49,7 +60,6 @@ describe("Test Delete Measure Handler", () => {
   });
 
   test("Test invalid params", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
     event.pathParameters = {
       state: "YA",
       year: "2020",

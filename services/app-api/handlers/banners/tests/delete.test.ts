@@ -1,15 +1,15 @@
 import { deleteBanner } from "../delete";
 import { proxyEvent } from "./proxyEvent";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { getUserFromEvent } from "../../../libs/authentication";
+import { UserRoles } from "@qmr/shared";
+import { User } from "../../../types";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({}),
+  getUserFromEvent: jest.fn(),
 }));
-
-const mockHasRolePermissions = jest.fn();
-jest.mock("../../../libs/authorization", () => ({
-  hasRolePermissions: () => mockHasRolePermissions(),
-}));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({ role: UserRoles.ADMIN } as User);
 
 const event = { ...proxyEvent, httpMethod: "DEL" };
 
@@ -18,10 +18,6 @@ jest.mock("../../../libs/dynamodb-lib", () => ({
 }));
 
 describe("Test deleteBanner API method", () => {
-  beforeEach(() => {
-    mockHasRolePermissions.mockImplementation(() => true);
-  });
-
   test("Test Successful Banner Deletion", async () => {
     const res = await deleteBanner(event);
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
@@ -29,7 +25,7 @@ describe("Test deleteBanner API method", () => {
   });
 
   test("Test unauthorized user attempt", async () => {
-    mockHasRolePermissions.mockImplementation(() => false);
+    mockGetUser.mockResolvedValueOnce({ role: UserRoles.STATE_USER } as User);
     const res = await deleteBanner(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);

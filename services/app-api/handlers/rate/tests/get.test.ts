@@ -2,17 +2,18 @@ import { getRate } from "./../get";
 import { testEvent } from "../../../test-util/testEvents";
 import dynamodbLib from "../../../libs/dynamodb-lib";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { getUserFromEvent } from "../../../libs/authentication";
+import { UserRoles } from "@qmr/shared";
+import { User } from "../../../types";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({}),
+  getUserFromEvent: jest.fn(),
 }));
-
-const mockHasRolePermissions = jest.fn();
-const mockHasStatePermissions = jest.fn();
-jest.mock("../../../libs/authorization", () => ({
-  hasRolePermissions: () => mockHasRolePermissions(),
-  hasStatePermissions: () => mockHasStatePermissions(),
-}));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({
+  role: UserRoles.STATE_USER,
+  state: "MA",
+} as User);
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
   get: jest.fn().mockResolvedValue("single rate"),
@@ -35,6 +36,18 @@ describe("Test Get Rate Handler", () => {
 
     expect(dynamodbLib.get).toHaveBeenCalled();
     expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+  });
+
+  it("should reject unauthorized requests", async () => {
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.STATE_USER,
+      state: "CO",
+    } as User);
+
+    const res = await getRate(event);
+
+    expect(dynamodbLib.get).toHaveBeenCalled();
+    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
   });
 
   it("Test Fetching a Rate with missing path params", async () => {

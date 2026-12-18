@@ -2,27 +2,28 @@ import dynamodbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
 import { editCoreSet } from "../update";
 import { Errors, StatusCodes } from "../../../utils/constants/constants";
-import { CoreSetAbbr } from "@qmr/shared";
+import { CoreSetAbbr, UserRoles } from "@qmr/shared";
+import { getUserFromEvent } from "../../../libs/authentication";
+import { User } from "../../../types";
 
 jest.mock("../../../libs/authentication", () => ({
-  getUserFromEvent: jest.fn().mockResolvedValue({ fullName: "branchUser" }),
+  getUserFromEvent: jest.fn(),
 }));
+const mockGetUser = jest.mocked(getUserFromEvent);
+mockGetUser.mockResolvedValue({
+  role: UserRoles.STATE_USER,
+  state: "WA",
+  fullName: "branchUser",
+} as User);
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
   update: jest.fn(),
-}));
-
-const mockHasStatePermissions = jest.fn();
-jest.mock("../../../libs/authorization", () => ({
-  getUserNameFromJwt: jest.fn().mockReturnValue("branchUser"),
-  hasStatePermissions: () => mockHasStatePermissions(),
 }));
 
 const event = { ...testEvent };
 
 describe("Testing Updating Core Set Functions", () => {
   beforeEach(() => {
-    mockHasStatePermissions.mockImplementation(() => true);
     event.headers = { "cognito-identity-id": "branchUser" };
     event.body = JSON.stringify({
       submitted: false,
@@ -36,7 +37,19 @@ describe("Testing Updating Core Set Functions", () => {
   });
 
   test("Test unauthorized user attempt (incorrect state)", async () => {
-    mockHasStatePermissions.mockImplementation(() => false);
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.STATE_USER,
+      state: "CO",
+    } as User);
+    const res = await editCoreSet(event);
+    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.body).toContain(Errors.UNAUTHORIZED);
+  });
+
+  test("Test unauthorized user attempt (incorrect role)", async () => {
+    mockGetUser.mockResolvedValueOnce({
+      role: UserRoles.ADMIN,
+    } as User);
     const res = await editCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
@@ -44,8 +57,6 @@ describe("Testing Updating Core Set Functions", () => {
 
   test("Test with missing path params", async () => {
     event.pathParameters = null;
-
-    mockHasStatePermissions.mockImplementation(() => false);
     const res = await editCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
     expect(res.body).toContain(Errors.MISSING_DATA);
@@ -57,8 +68,6 @@ describe("Testing Updating Core Set Functions", () => {
       year: "2010",
       coreSet: CoreSetAbbr.ACS,
     };
-
-    mockHasStatePermissions.mockImplementation(() => false);
     const res = await editCoreSet(event);
     expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
     expect(res.body).toContain(Errors.MISSING_DATA);

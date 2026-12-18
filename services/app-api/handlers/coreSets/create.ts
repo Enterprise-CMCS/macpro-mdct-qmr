@@ -3,11 +3,8 @@ import { getCoreSetFromTable, putCoreSetToTable } from "../../storage/coreSets";
 import { putMeasureToTable } from "../../storage/measures";
 import { measures } from "../dynamoUtils/measureList";
 import type { MeasureMetaData } from "../../types";
-import { CoreSetIdentifier, MeasureStatuses, UserRoles } from "@qmr/shared";
-import {
-  hasRolePermissions,
-  hasStatePermissions,
-} from "../../libs/authorization";
+import { CoreSetIdentifier, MeasureStatuses } from "@qmr/shared";
+import { canReadStateData } from "../../libs/authorization";
 import { Errors, StatusCodes } from "../../utils/constants/constants";
 import { parseCoreSetParameters } from "../../utils/parseParameters";
 
@@ -16,19 +13,14 @@ export const createCoreSet = handler(
   async (request) => {
     const { state, year, coreSet } = request.parameters;
 
-    // action limited to any admin type user and state users from corresponding state
-    const isStateUser = hasRolePermissions(request.user, [
-      UserRoles.STATE_USER,
-    ]);
-    if (isStateUser) {
-      const isFromCorrespondingState = hasStatePermissions(request.user, state);
-      if (!isFromCorrespondingState) {
-        return {
-          status: StatusCodes.UNAUTHORIZED,
-          body: Errors.UNAUTHORIZED,
-        };
-      }
-    } // if not state user, can safely assume admin type user due to baseline handler protections
+    // Generally, CMS and internal users are not allowed to write state data.
+    // However, only read permissions are required for core set creation.
+    if (!canReadStateData(request.user, state)) {
+      return {
+        status: StatusCodes.UNAUTHORIZED,
+        body: Errors.UNAUTHORIZED,
+      };
+    }
 
     const existingCoreSet = await getCoreSetFromTable({ state, year, coreSet });
 
