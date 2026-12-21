@@ -47,6 +47,7 @@ export const measureAbbrList = {
   ],
   CHILD: [
     "AAB-CH",
+    "AAF-CH",
     "ADD-CH",
     "APM-CH",
     "APP-CH",
