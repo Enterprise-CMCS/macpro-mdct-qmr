@@ -27,8 +27,13 @@ describe("HTTP Response helper functions", () => {
   });
 
   it("should include a body if provided", () => {
-    const res = badRequest("try again");
-    expect(res.body).toBe("try again");
+    const res = ok("base64PdfData");
+    expect(res.body).toBe("base64PdfData");
+  });
+
+  it("should stringify non-string bodies", () => {
+    const res = ok({ message: "try again" });
+    expect(res.body).toBe(`{"message":"try again"}`);
   });
 
   it("should include the necessary headers", () => {
