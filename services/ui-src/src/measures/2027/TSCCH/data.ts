@@ -59,6 +59,7 @@ export const data: MeasureTemplateData = {
     "validateRateNotZeroPM",
     "validateNumeratorLessThanDenominatorOMS",
     "validateNumeratorsLessThanDenominatorsPM",
+    "validateAtLeastOneDeliverySystem",
     "validateBothDatesCompleted",
     "validateAtLeastOneDefinitionOfPopulation",
     "validateOneQualDenomHigherThanOtherDenomOMS",
