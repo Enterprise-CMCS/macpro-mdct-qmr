@@ -72,6 +72,7 @@ const CategoryNdrSets = ({
             label: qual.label,
             uid: isLegacyLabel() ? undefined : cat.id + "." + qual.id,
             id: idx,
+            isTotal: qual.label?.trim().toLowerCase().startsWith("total"),
           }));
 
         rates = rates?.length ? rates : [{ id: 0 }];
@@ -140,6 +141,7 @@ const QualifierNdrSets = ({
     label: qual.label,
     uid: isLegacyLabel() ? undefined : `${categoryID}.${qual.id}`, //this uid exist from 2023 onward
     id: idx,
+    isTotal: qual.label?.trim().toLowerCase().startsWith("total"),
   }));
   return (
     <>

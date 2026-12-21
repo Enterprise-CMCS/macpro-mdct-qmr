@@ -47,6 +47,46 @@ export const data = {
         ],
         "categories": [{"id":"ugoYfe", "label": "", "text":""}]
     },
+    "AAF-CH": {
+        "categories": [
+            {
+                "label": "Ages 5 to 11",
+                "text": "Ages 5 to 11",
+                "id": "p4m2Qn",
+                "excludeFromOMS": true
+            },
+            {
+                "label": "Ages 12 to 17",
+                "text": "Ages 12 to 17",
+                "id": "w7k9Rx",
+                "excludeFromOMS": true
+            },
+            {
+                "label": "Total (Ages 5 to 17)",
+                "text": "Total (Ages 5 to 17)",
+                "id": "Total"
+            }
+        ],
+        "qualifiers": [
+            {
+                "label": "Total (With and without COPD Diagnosis)",
+                "text": "Total (With and without COPD Diagnosis)",
+                "id": "Total"
+            },
+            {
+                "label": "With COPD Diagnosis",
+                "text": "With COPD Diagnosis",
+                "id": "h3n8Vc",
+                "excludeFromOMS": true
+            },
+            {
+                "label": "Without COPD Diagnosis",
+                "text": "Without COPD Diagnosis",
+                "id": "j6t2Lm",
+                "excludeFromOMS": true
+            }
+        ]
+    },
     "AIF-HH": {
         "qualifiers": [
             {

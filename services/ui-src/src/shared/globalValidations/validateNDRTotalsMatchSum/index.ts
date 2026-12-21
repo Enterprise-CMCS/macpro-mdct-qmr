@@ -1,10 +1,78 @@
 import { RateFields } from "shared/types";
 import { FormRateField } from "shared/types/TypeValidations";
-
 export function validateNDRTotalsMatchSum(
   performanceMeasureArray: FormRateField[][]
 ) {
   const errorArray: FormError[] = [];
+
+  const flatRates = performanceMeasureArray.flat().filter(Boolean);
+  const hasCategorySpecificData = flatRates.some((rate) =>
+    rate.category?.includes(":")
+  );
+
+  if (!hasCategorySpecificData) {
+    const addError = (
+      parts: FormRateField[],
+      total: FormRateField,
+      partLabel: string,
+      totalLabel: string
+    ) => {
+      for (const field of ["numerator", "denominator"] as const) {
+        const sum = parts.reduce(
+          (value, part) => value + parseFloat(part[field]!),
+          0
+        );
+        if (parseFloat(total[field]!) !== sum) {
+          errorArray.push({
+            errorLocation: "Performance Measure",
+            errorMessage: `The ${field}s for ${partLabel} should sum to the ${totalLabel} ${field}.`,
+          });
+        }
+      }
+    };
+
+    for (const ndrSet of performanceMeasureArray) {
+      const total = ndrSet.find((rate) => rate.isTotal);
+      if (!total) continue;
+      const parts = ndrSet.filter((rate) => !rate.isTotal);
+      addError(
+        parts,
+        total,
+        parts
+          .map((rate) => rate.label)
+          .filter(Boolean)
+          .join(" and "),
+        total.label ?? "Total"
+      );
+    }
+
+    const totalCategory = performanceMeasureArray.at(-1);
+    if (totalCategory) {
+      for (
+        let qualifierIndex = 0;
+        qualifierIndex < totalCategory.length;
+        qualifierIndex++
+      ) {
+        const total = totalCategory[qualifierIndex];
+        const parts = performanceMeasureArray
+          .slice(0, -1)
+          .map((ndrSet) => ndrSet[qualifierIndex])
+          .filter(Boolean) as FormRateField[];
+        if (total) {
+          addError(
+            parts,
+            total,
+            [
+              ...new Set(parts.map((rate) => rate.category).filter(Boolean)),
+            ].join(" and "),
+            total.label ?? "Total"
+          );
+        }
+      }
+    }
+
+    return errorArray;
+  }
 
   const allRates = Object.values(performanceMeasureArray)
     .filter((arr): arr is RateFields[] => arr !== undefined)

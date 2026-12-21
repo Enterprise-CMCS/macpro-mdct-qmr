@@ -2,6 +2,7 @@ import { validationFunctions } from "./validationTemplate";
 
 import { data as AABAD_Data } from "./AABAD/data";
 import { data as AABCH_Data } from "./AABCH/data";
+import { data as AAFCH_Data } from "./AAFCH/data";
 import { data as ADDCH_Data } from "./ADDCH/data";
 import { data as AIFHH_Data } from "./AIFHH/data";
 import { data as AISAD_Data } from "./AISAD/data";
@@ -74,6 +75,7 @@ import { data as WCVCH_Data } from "./WCVCH/data";
 export const measureTemplateData: { [measure: string]: any } = {
   "AAB-AD": { data: AABAD_Data, validationFunctions: validationFunctions },
   "AAB-CH": { data: AABCH_Data, validationFunctions: validationFunctions },
+  "AAF-CH": { data: AAFCH_Data, validationFunctions: validationFunctions },
   "ADD-CH": { data: ADDCH_Data, validationFunctions: validationFunctions },
   "AIF-HH": { data: AIFHH_Data, validationFunctions: validationFunctions },
   "AIS-AD": { data: AISAD_Data, validationFunctions: validationFunctions },

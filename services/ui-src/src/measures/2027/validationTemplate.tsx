@@ -269,6 +269,8 @@ export const validationTemplate = (
             ? validateTotalNDRErrorMessage
             : undefined
         );
+      case "validateNDRTotalsMatchSumPM":
+        return GV.validateNDRTotalsMatchSum(performanceMeasureArray);
       case "validateEqualQualifierDenominatorsPM":
         //FUH-AD, FUH-CH, IET-AD, IET-HH, SFM-CH, W30-CH
         if (PMD.override?.validateEqualQualifierDenominatorsPM?.category) {

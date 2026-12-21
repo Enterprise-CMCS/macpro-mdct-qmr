@@ -660,6 +660,8 @@ export const measureDescriptions: MeasureList = {
       "Diabetes Screening for People with Schizophrenia or Bipolar Disorder Who Are Using Antipsychotic Medications",
 
     // Child
+    "AAF-CH":
+      "Follow-Up After Acute and Urgent Care Visits for Asthma: Ages 5 to 17",
     "AAB-CH":
       "Avoidance of Antibiotic Treatment for Acute Bronchitis/Bronchiolitis: Ages 3 Months to 17 Years",
     "ADD-CH":

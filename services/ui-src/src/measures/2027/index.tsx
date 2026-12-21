@@ -22,6 +22,7 @@ const SSHH = lazy(() =>
 const twentyTwentySevenMeasures = {
   "AAB-AD": measureTemplate,
   "AAB-CH": measureTemplate,
+  "AAF-CH": measureTemplate,
   "ADD-CH": measureTemplate,
   "AIF-HH": measureTemplate,
   "AIS-AD": measureTemplate,
