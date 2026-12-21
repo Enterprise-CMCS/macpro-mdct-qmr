@@ -12,7 +12,7 @@ jest.mock("../../../libs/authentication", () => ({
 const mockGetUser = jest.mocked(getUserFromEvent);
 mockGetUser.mockResolvedValue({ role: UserRoles.ADMIN } as User);
 
-const event = { ...proxyEvent, httpMethod: "DEL" };
+const event = { ...proxyEvent };
 
 jest.mock("../../../libs/dynamodb-lib", () => ({
   delete: jest.fn().mockResolvedValue("DELETED"),

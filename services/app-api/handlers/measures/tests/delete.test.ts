@@ -1,5 +1,3 @@
-process.env.MeasuresTable = "SAMPLE TABLE";
-
 import { deleteMeasure } from "../delete";
 import dbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
@@ -78,7 +76,7 @@ describe("Test Delete Measure Handler", () => {
     expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toBeUndefined();
     expect(dbLib.delete).toHaveBeenCalledWith({
-      TableName: "SAMPLE TABLE",
+      TableName: "local-measure",
       Key: {
         compoundKey: "IN2022ACS",
         measure: "AAB-AD",
