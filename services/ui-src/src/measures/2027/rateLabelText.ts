@@ -1390,6 +1390,21 @@ export const data = {
         ],
         "categories": [{"id":"0YSQj5", "label": "", "text":""}]
     },
+    "TSC-CH": {
+        "qualifiers": [
+            {
+                "label": "Tobacco Use Screening: Ages 12 to 17",
+                "text": "Tobacco Use Screening: Ages 12 to 17",
+                "id": "Q6vP2x"
+            },
+            {
+                "label": "Cessation Intervention: Ages 12 to 17",
+                "text": "Cessation Intervention: Ages 12 to 17",
+                "id": "A9mK4r"
+            }
+        ],
+        "categories": [{"id":"vK3nR7", "label": "", "text":""}]
+    },
     "PND-AD": {
         "qualifiers": [
              {
