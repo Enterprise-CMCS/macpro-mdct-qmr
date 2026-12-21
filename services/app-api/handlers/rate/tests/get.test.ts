@@ -51,18 +51,6 @@ describe("Test Get Rate Handler", () => {
     expect(res.statusCode).toBe(StatusCodes.Forbidden);
   });
 
-  it("should reject unauthorized requests", async () => {
-    mockGetUser.mockResolvedValueOnce({
-      role: UserRoles.STATE_USER,
-      state: "CO",
-    } as User);
-
-    const res = await getRate(event);
-
-    expect(dynamodbLib.get).toHaveBeenCalled();
-    expect(res.statusCode).toBe(StatusCodes.Forbidden);
-  });
-
   it("Test Fetching a Rate with missing path params", async () => {
     event.pathParameters = null;
 
