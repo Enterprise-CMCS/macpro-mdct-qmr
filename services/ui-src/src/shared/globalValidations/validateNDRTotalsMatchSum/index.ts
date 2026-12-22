@@ -15,17 +15,32 @@ export function validateNDRTotalsMatchSum(
       parts: FormRateField[],
       total: FormRateField,
       partLabel: string,
-      totalLabel: string
+      totalLabel: string,
+      category?: string
     ) => {
       for (const field of ["numerator", "denominator"] as const) {
-        const sum = parts.reduce(
-          (value, part) => value + parseFloat(part[field]!),
-          0
+        const otherField = field === "numerator" ? "denominator" : "numerator";
+        const enteredParts = parts.filter(
+          (part) => part[field] || part[otherField]
         );
-        if (parseFloat(total[field]!) !== sum) {
+        if (
+          !total[field] ||
+          enteredParts.length === 0 ||
+          enteredParts.some((part) => !part[field])
+        ) {
+          continue;
+        }
+
+        const totalValue = Number(total[field]);
+        const values = enteredParts.map((part) => Number(part[field]));
+        if (
+          Number.isFinite(totalValue) &&
+          values.every(Number.isFinite) &&
+          totalValue !== values.reduce((sum, value) => sum + value, 0)
+        ) {
           errorArray.push({
             errorLocation: "Performance Measure",
-            errorMessage: `The ${field}s for ${partLabel} should sum to the ${totalLabel} ${field}.`,
+            errorMessage: `The ${field}s for ${partLabel} should sum to the ${totalLabel} ${field}${category ? ` for ${category}` : ""}.`,
           });
         }
       }
@@ -42,7 +57,8 @@ export function validateNDRTotalsMatchSum(
           .map((rate) => rate.label)
           .filter(Boolean)
           .join(" and "),
-        total.label ?? "Total"
+        total.label ?? "Total",
+        total.category
       );
     }
 

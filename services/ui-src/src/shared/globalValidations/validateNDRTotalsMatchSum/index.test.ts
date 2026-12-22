@@ -112,33 +112,99 @@ describe("Testing grouped NDR totals", () => {
     expect(validateNDRTotalsMatchSum(validRates)).toHaveLength(0);
   });
 
-  it("should return an age-group denominator error", () => {
+  it("does not report sum errors for blank rates", () => {
+    const blankRates = validRates.map((category) =>
+      category.map((field) => ({ ...field, numerator: "", denominator: "" }))
+    );
+
+    expect(validateNDRTotalsMatchSum(blankRates)).toEqual([]);
+    expect(validateNDRTotalsMatchSum([[], [], []])).toEqual([]);
+  });
+
+  it("accepts correct totals when only Without COPD Diagnosis is filled in", () => {
+    const rates = validRates.map((category, index) =>
+      category.map((field, qualifierIndex) => ({
+        ...field,
+        numerator: qualifierIndex === 1 ? "" : ["1", "2", "3"][index],
+        denominator: qualifierIndex === 1 ? "" : ["5", "5", "10"][index],
+      }))
+    );
+
+    expect(validateNDRTotalsMatchSum(rates)).toEqual([]);
+  });
+
+  it("still checks entered parts when the other COPD group is blank", () => {
     const rates = validRates.map((category) =>
       category.map((field) => ({ ...field }))
     );
-    rates[2][0].denominator = "9";
+    rates[0][1].numerator = "";
+    rates[0][1].denominator = "";
+    rates[0][0].numerator = "3";
+
+    expect(validateNDRTotalsMatchSum(rates)).toContainEqual({
+      errorLocation: "Performance Measure",
+      errorMessage:
+        "The numerators for With COPD Diagnosis and Without COPD Diagnosis should sum to the Total (With and without COPD Diagnosis) numerator for Ages 5 to 11.",
+    });
+  });
+
+  it("does not treat an unfinished numerator or denominator as zero", () => {
+    const rates = validRates.map((category) =>
+      category.map((field) => ({ ...field }))
+    );
+    rates[0][1].numerator = "";
+
+    const errors = validateNDRTotalsMatchSum(rates);
+    expect(
+      errors.some((error) => error.errorMessage.includes("numerators"))
+    ).toBe(false);
+  });
+
+  it("checks zero values rather than treating them as blank", () => {
+    const rates = validRates.map((category) =>
+      category.map((field) => ({ ...field, numerator: "0" }))
+    );
+    expect(validateNDRTotalsMatchSum(rates)).toEqual([]);
+    rates[0][0].numerator = "1";
+    expect(validateNDRTotalsMatchSum(rates)).toContainEqual({
+      errorLocation: "Performance Measure",
+      errorMessage:
+        "The numerators for With COPD Diagnosis and Without COPD Diagnosis should sum to the Total (With and without COPD Diagnosis) numerator for Ages 5 to 11.",
+    });
+  });
+
+  it("identifies the age group in a denominator error", () => {
+    const rates = validRates.map((category) =>
+      category.map((field) => ({ ...field }))
+    );
+    rates[1][0].denominator = "9";
 
     const errors = validateNDRTotalsMatchSum(rates);
 
     expect(errors).toContainEqual({
       errorLocation: "Performance Measure",
       errorMessage:
-        "The denominators for With COPD Diagnosis and Without COPD Diagnosis should sum to the Total (With and without COPD Diagnosis) denominator.",
+        "The denominators for With COPD Diagnosis and Without COPD Diagnosis should sum to the Total (With and without COPD Diagnosis) denominator for Ages 12 to 17.",
     });
   });
 
-  it("should return a cross-age numerator error", () => {
+  it("reports cross-age numerator and denominator mismatches", () => {
     const rates = validRates.map((category) =>
       category.map((field) => ({ ...field }))
     );
     rates[2][1].numerator = "3";
+    rates[2][2].denominator = "9";
 
     const errors = validateNDRTotalsMatchSum(rates);
-
     expect(errors).toContainEqual({
       errorLocation: "Performance Measure",
       errorMessage:
         "The numerators for Ages 5 to 11 and Ages 12 to 17 should sum to the With COPD Diagnosis numerator.",
+    });
+    expect(errors).toContainEqual({
+      errorLocation: "Performance Measure",
+      errorMessage:
+        "The denominators for Ages 5 to 11 and Ages 12 to 17 should sum to the Without COPD Diagnosis denominator.",
     });
   });
 });
