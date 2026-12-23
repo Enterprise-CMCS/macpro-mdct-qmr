@@ -194,6 +194,10 @@ export const measureList2027: MeasureMetaData[] = [
   },
   {
     type: "C",
+    measure: "AAF-CH",
+  },
+  {
+    type: "C",
     measure: "ADD-CH",
     measureType: MandatoryTags.Mandatory,
     stratificationRequired: [

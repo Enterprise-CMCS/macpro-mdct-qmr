@@ -63,8 +63,13 @@ export const Rate = ({
     defaultValue: [],
   });
 
+  const getTotalIndex = (items: Array<{ isTotal?: boolean }>) => {
+    const totalIndex = items.findIndex((item) => item.isTotal);
+    return totalIndex !== -1 ? totalIndex : items.length - 1;
+  };
+
   if (calcTotal) {
-    rates.at(-1)!["isTotal"] = true;
+    rates[getTotalIndex(rates)]["isTotal"] = true;
   }
 
   /*
@@ -85,7 +90,8 @@ export const Rate = ({
     });
 
     if (calcTotal) {
-      prevRate.at(-1)["isTotal"] = true;
+      prevRate.forEach((rate) => (rate["isTotal"] = false));
+      prevRate[getTotalIndex(rates)]["isTotal"] = true;
     }
 
     field.onChange([...prevRate]);
@@ -172,9 +178,10 @@ export const Rate = ({
     let denominatorSum: any = null;
     let x;
 
-    // sum all Ns and Ds
-    // we assume last NDR is total if calcTotal is true
-    prevRate.slice(0, -1).forEach((item) => {
+    const resolvedTotalIndex = getTotalIndex(prevRate);
+
+    // Sum all non-total Ns and Ds.
+    prevRate.forEach((item) => {
       if (
         item !== undefined &&
         item !== null &&
@@ -191,15 +198,14 @@ export const Rate = ({
     });
 
     // Set total values and calculate total rate
-    let totalIndex = prevRate.length - 1;
     let newValue = numeratorSum !== null ? numeratorSum.toString() : "";
-    prevRate[totalIndex]["numerator"] = newValue;
+    prevRate[resolvedTotalIndex]["numerator"] = newValue;
 
     newValue = denominatorSum !== null ? denominatorSum.toString() : "";
-    prevRate[totalIndex]["denominator"] = newValue;
+    prevRate[resolvedTotalIndex]["denominator"] = newValue;
 
     if (numeratorSum !== null && denominatorSum !== null) {
-      prevRate[totalIndex]["rate"] =
+      prevRate[resolvedTotalIndex]["rate"] =
         numeratorSum !== 0
           ? rateCalc(
               numeratorSum.toString(),
@@ -209,7 +215,7 @@ export const Rate = ({
             )
           : "0";
     } else {
-      prevRate[totalIndex]["rate"] = "";
+      prevRate[resolvedTotalIndex]["rate"] = "";
     }
   };
 

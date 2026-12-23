@@ -42,6 +42,7 @@ export const validationFunctions = [
   "validateOMSTotalNDR",
   "validateOneCatRateHigherThanOtherCatOMS",
   "validateTotalNDR",
+  "validateNDRTotalsMatchSumPM",
   "validateEqualQualifierDenominatorsPM",
   "validateOneCatRateHigherThanOtherCatPM",
   "validateDualPopInformationPM",
