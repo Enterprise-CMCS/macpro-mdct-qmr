@@ -11,6 +11,10 @@ export function validateNDRTotalsMatchSum(
   );
 
   if (!hasCategorySpecificData) {
+    const missingTotals = {
+      numerator: new Set<FormRateField>(),
+      denominator: new Set<FormRateField>(),
+    };
     const addError = (
       parts: FormRateField[],
       total: FormRateField,
@@ -23,6 +27,17 @@ export function validateNDRTotalsMatchSum(
         const enteredParts = parts.filter(
           (part) => part[field] || part[otherField]
         );
+        const errorMessage = `The ${field}s for ${partLabel} should sum to the ${totalLabel} ${field}${category ? ` for ${category}` : ""}.`;
+        if (!total[field] && enteredParts.some((part) => part[field])) {
+          if (!missingTotals[field].has(total)) {
+            missingTotals[field].add(total);
+            errorArray.push({
+              errorLocation: "Performance Measure",
+              errorMessage,
+            });
+          }
+          continue;
+        }
         if (
           !total[field] ||
           enteredParts.length === 0 ||
@@ -40,7 +55,7 @@ export function validateNDRTotalsMatchSum(
         ) {
           errorArray.push({
             errorLocation: "Performance Measure",
-            errorMessage: `The ${field}s for ${partLabel} should sum to the ${totalLabel} ${field}${category ? ` for ${category}` : ""}.`,
+            errorMessage,
           });
         }
       }
@@ -64,24 +79,27 @@ export function validateNDRTotalsMatchSum(
 
     const totalCategory = performanceMeasureArray.at(-1);
     if (totalCategory) {
+      const qualifierCount = Math.max(
+        ...performanceMeasureArray.map((ndrSet) => ndrSet.length)
+      );
       for (
         let qualifierIndex = 0;
-        qualifierIndex < totalCategory.length;
+        qualifierIndex < qualifierCount;
         qualifierIndex++
       ) {
-        const total = totalCategory[qualifierIndex];
+        const total = totalCategory[qualifierIndex] ?? {};
         const parts = performanceMeasureArray
           .slice(0, -1)
           .map((ndrSet) => ndrSet[qualifierIndex])
           .filter(Boolean) as FormRateField[];
-        if (total) {
+        if (parts.length > 0) {
           addError(
             parts,
             total,
             [
               ...new Set(parts.map((rate) => rate.category).filter(Boolean)),
             ].join(" and "),
-            total.label ?? "Total"
+            total.label ?? parts[0].label ?? "Total"
           );
         }
       }

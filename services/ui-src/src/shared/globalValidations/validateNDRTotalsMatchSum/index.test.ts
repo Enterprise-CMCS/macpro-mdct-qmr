@@ -133,6 +133,55 @@ describe("Testing grouped NDR totals", () => {
     expect(validateNDRTotalsMatchSum(rates)).toEqual([]);
   });
 
+  it("reports a missing combined total when both COPD groups are entered", () => {
+    const rates = validRates.map((category) =>
+      category.map((field) => ({ ...field }))
+    );
+    rates[2][0].numerator = "";
+    rates[2][0].denominator = "";
+
+    expect(validateNDRTotalsMatchSum(rates)).toEqual([
+      {
+        errorLocation: "Performance Measure",
+        errorMessage:
+          "The numerators for With COPD Diagnosis and Without COPD Diagnosis should sum to the Total (With and without COPD Diagnosis) numerator for Total (Ages 5 to 17).",
+      },
+      {
+        errorLocation: "Performance Measure",
+        errorMessage:
+          "The denominators for With COPD Diagnosis and Without COPD Diagnosis should sum to the Total (With and without COPD Diagnosis) denominator for Total (Ages 5 to 17).",
+      },
+    ]);
+  });
+
+  it("reports missing totals when the entire total age group is absent", () => {
+    const errors = validateNDRTotalsMatchSum([
+      validRates[0],
+      validRates[1],
+      [],
+    ]);
+
+    expect(errors).toHaveLength(6);
+    const blankTotals = validRates[2].map((rate) => ({
+      ...rate,
+      numerator: "",
+      denominator: "",
+    }));
+    expect(
+      validateNDRTotalsMatchSum([validRates[0], validRates[1], blankTotals])
+    ).toEqual(errors);
+    expect(errors).toContainEqual({
+      errorLocation: "Performance Measure",
+      errorMessage:
+        "The numerators for Ages 5 to 11 and Ages 12 to 17 should sum to the With COPD Diagnosis numerator.",
+    });
+    expect(errors).toContainEqual({
+      errorLocation: "Performance Measure",
+      errorMessage:
+        "The denominators for Ages 5 to 11 and Ages 12 to 17 should sum to the Without COPD Diagnosis denominator.",
+    });
+  });
+
   it("still checks entered parts when the other COPD group is blank", () => {
     const rates = validRates.map((category) =>
       category.map((field) => ({ ...field }))
