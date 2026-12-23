@@ -23,7 +23,7 @@
     "aws-jwt-verify": "^5.2.1",
     "kafkajs": "^2.2.4",
     "prompt-sync": "^4.2.0",
-    "sanitize-html": "^2.18.0",
+    "sanitize-html": "^2.18.2",
     "uuid": "^11.1.1"
   },
   "devDependencies": {
