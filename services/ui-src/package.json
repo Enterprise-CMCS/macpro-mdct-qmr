@@ -38,7 +38,7 @@
     "react-idle-timer": "^4.6.4",
     "react-router": "^7.18.5",
     "react-textarea-autosize": "^8.5.3",
-    "sanitize-html": "^2.18.0",
+    "sanitize-html": "^2.18.2",
     "sass": "^1.80.4",
     "uuid": "^11.1.1"
   },
