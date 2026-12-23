@@ -6,7 +6,8 @@ import {
 } from "../get";
 import dbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
-import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { Errors } from "../../../utils/constants/constants";
+import { StatusCodes } from "../../../libs/response-lib";
 import { getUserFromEvent } from "../../../libs/authentication";
 import { UserRoles } from "@qmr/shared";
 import { User } from "../../../types";
@@ -47,7 +48,7 @@ describe("Test Get Measure Handlers", () => {
       state: "CO",
     } as User);
     const res = await getMeasure(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
@@ -67,7 +68,7 @@ describe("Test Get Measure Handlers", () => {
 
     const res = await getMeasure(event);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -81,7 +82,7 @@ describe("Test Get Measure Handlers", () => {
 
     const res = await getMeasure(event);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -97,7 +98,7 @@ describe("Test Get Measure Handlers", () => {
     };
 
     const res = await listMeasures(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
@@ -106,7 +107,7 @@ describe("Test Get Measure Handlers", () => {
 
     const res = await listMeasures(event);
 
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toContain("CSQ");
     expect(res.body).toContain("LBW-CH");
     expect(dbLib.queryAll).toHaveBeenCalledWith({
@@ -121,7 +122,7 @@ describe("Test Get Measure Handlers", () => {
 
     const res = await listMeasures(event);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -134,7 +135,7 @@ describe("Test Get Measure Handlers", () => {
 
     const res = await listMeasures(event);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -142,13 +143,13 @@ describe("Test Get Measure Handlers", () => {
     event.body = `{ "year1": true, "year2": true, "year3": true }`;
 
     const res = await getReportingYears(event);
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toBe('["2021","2022","2023","2024","2025","2026","2027"]');
   });
 
   test("Test getMeasureListInfo works when called with an empty object", async () => {
     event.body = `{}`;
     const res = await getMeasureListInfo(event);
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
   });
 });

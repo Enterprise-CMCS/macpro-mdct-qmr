@@ -5,8 +5,9 @@ import { measures } from "../dynamoUtils/measureList";
 import type { MeasureMetaData } from "../../types";
 import { CoreSetIdentifier, MeasureStatuses } from "@qmr/shared";
 import { canReadStateData } from "../../libs/authorization";
-import { Errors, StatusCodes } from "../../utils/constants/constants";
+import { Errors } from "../../utils/constants/constants";
 import { parseCoreSetParameters } from "../../utils/parseParameters";
+import { conflict, forbidden, ok } from "../../libs/response-lib";
 
 export const createCoreSet = handler(
   parseCoreSetParameters,
@@ -16,19 +17,13 @@ export const createCoreSet = handler(
     // Generally, CMS and internal users are not allowed to write state data.
     // However, only read permissions are required for core set creation.
     if (!canReadStateData(request.user, state)) {
-      return {
-        status: StatusCodes.UNAUTHORIZED,
-        body: Errors.UNAUTHORIZED,
-      };
+      return forbidden(Errors.UNAUTHORIZED);
     }
 
     const existingCoreSet = await getCoreSetFromTable({ state, year, coreSet });
 
     if (existingCoreSet) {
-      return {
-        status: StatusCodes.CONFLICT,
-        body: Errors.CORESET_ALREADY_EXISTS,
-      };
+      return conflict(Errors.CORESET_ALREADY_EXISTS);
     }
 
     await createCoreSetAndMeasures(
@@ -38,7 +33,7 @@ export const createCoreSet = handler(
       request.user.identityId
     );
 
-    return { status: StatusCodes.SUCCESS };
+    return ok();
   }
 );
 

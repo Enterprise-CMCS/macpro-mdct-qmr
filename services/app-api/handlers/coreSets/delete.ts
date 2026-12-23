@@ -6,8 +6,9 @@ import {
 } from "../../storage/measures";
 import { canWriteStateData } from "../../libs/authorization";
 import { CoreSetIdentifier } from "@qmr/shared";
-import { Errors, StatusCodes } from "../../utils/constants/constants";
+import { Errors } from "../../utils/constants/constants";
 import { parseCoreSetParameters } from "../../utils/parseParameters";
+import { forbidden, ok } from "../../libs/response-lib";
 
 export const deleteCoreSet = handler(
   parseCoreSetParameters,
@@ -15,18 +16,13 @@ export const deleteCoreSet = handler(
     const { state, year, coreSet } = request.parameters;
 
     if (!canWriteStateData(request.user, state)) {
-      return {
-        status: StatusCodes.UNAUTHORIZED,
-        body: Errors.UNAUTHORIZED,
-      };
+      return forbidden(Errors.UNAUTHORIZED);
     }
 
     await deleteCoreSetFromTable({ state, year, coreSet });
     await deleteDependentMeasures(state, year, coreSet);
 
-    return {
-      status: StatusCodes.SUCCESS,
-    };
+    return ok();
   }
 );
 

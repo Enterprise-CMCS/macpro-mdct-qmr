@@ -1,17 +1,15 @@
 import { canReadStateData } from "../../libs/authorization";
 import handler from "../../libs/handler-lib";
+import { forbidden, ok } from "../../libs/response-lib";
 import { getCombinedRatesFromTable } from "../../storage/combinedRates";
-import { Errors, StatusCodes } from "../../utils/constants/constants";
+import { Errors } from "../../utils/constants/constants";
 import { parseMeasureParameters } from "../../utils/parseParameters";
 
 export const getRate = handler(parseMeasureParameters, async (request) => {
   const { year, state, coreSet, measure } = request.parameters;
 
   if (!canReadStateData(request.user, state)) {
-    return {
-      status: StatusCodes.UNAUTHORIZED,
-      body: Errors.UNAUTHORIZED,
-    };
+    return forbidden(Errors.UNAUTHORIZED);
   }
 
   const rates = await getCombinedRatesFromTable({
@@ -21,8 +19,5 @@ export const getRate = handler(parseMeasureParameters, async (request) => {
     measure,
   });
 
-  return {
-    status: StatusCodes.SUCCESS,
-    body: rates,
-  };
+  return ok(rates);
 });

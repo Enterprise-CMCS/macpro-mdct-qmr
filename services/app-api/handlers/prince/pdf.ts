@@ -1,8 +1,8 @@
 import { gunzipSync } from "node:zlib";
 import handler from "../../libs/handler-lib";
-import { StatusCodes } from "../../utils/constants/constants";
 import { parseCoreSetParameters } from "../../utils/parseParameters";
 import sanitizeHtml from "sanitize-html";
+import { ok } from "../../libs/response-lib";
 
 export const getPDF = handler(
   parseCoreSetParameters,
@@ -49,10 +49,7 @@ export const getPDF = handler(
 
     const arrayBuffer = await sendDocRaptorRequest(requestBody);
     const base64PdfData = Buffer.from(arrayBuffer).toString("base64");
-    return {
-      status: StatusCodes.SUCCESS,
-      body: base64PdfData,
-    };
+    return ok(base64PdfData);
   },
   // This endpoint expects a non-JSON string, so handler-lib will not parse it.
   true

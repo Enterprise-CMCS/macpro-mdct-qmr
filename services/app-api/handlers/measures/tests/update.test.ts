@@ -1,7 +1,8 @@
 import { editMeasure } from "../update";
 import dbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
-import { StatusCodes, Errors } from "../../../utils/constants/constants";
+import { Errors } from "../../../utils/constants/constants";
+import { StatusCodes } from "../../../libs/response-lib";
 import { getUserFromEvent } from "../../../libs/authentication";
 import { UserRoles } from "@qmr/shared";
 import { User } from "../../../types";
@@ -42,7 +43,7 @@ describe("Test Update Measure Handler", () => {
   test("Test request with missing path params", async () => {
     event.pathParameters = null;
     const res = await editMeasure(event);
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -54,7 +55,7 @@ describe("Test Update Measure Handler", () => {
       measure: "EEE-EE",
     };
     const res = await editMeasure(event);
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -64,14 +65,14 @@ describe("Test Update Measure Handler", () => {
       state: "CO",
     } as User);
     const res = await editMeasure(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
   test("Test unauthorized user attempt (wrong role)", async () => {
     mockGetUser.mockResolvedValueOnce({ role: UserRoles.ADMIN } as User);
     const res = await editMeasure(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
@@ -80,7 +81,7 @@ describe("Test Update Measure Handler", () => {
 
     const res = await editMeasure(event);
 
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toBeUndefined();
     expect(dbLib.update).toHaveBeenCalledWith({
       TableName: "local-measure",
@@ -103,7 +104,7 @@ describe("Test Update Measure Handler", () => {
 
     const res = await editMeasure(event);
 
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toBeUndefined();
     expect(dbLib.update).toHaveBeenCalledWith({
       TableName: "local-measure",
@@ -136,7 +137,7 @@ describe("Test Update Measure Handler", () => {
 
     const res = await editMeasure(mockEvent);
 
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(dbLib.update).toHaveBeenCalledWith({
       TableName: "local-measure",
       Key: { compoundKey: "IN2026ACS", measure: "AAB-AD" },

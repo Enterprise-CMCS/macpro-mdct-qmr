@@ -6,13 +6,14 @@ import {
 import { updateCoreSetProgress } from "../../libs/updateCoreProgress";
 import { createCoreSetAndMeasures } from "./create";
 import { canReadStateData } from "../../libs/authorization";
-import { Errors, StatusCodes } from "../../utils/constants/constants";
+import { Errors } from "../../utils/constants/constants";
 import { CoreSetAbbr, CoreSetIdentifier } from "@qmr/shared";
 import { CoreSetField, coreSets } from "../../libs/coreSetByYearPreloaded";
 import {
   parseStateAndYearParameters,
   parseCoreSetParameters,
 } from "../../utils/parseParameters";
+import { forbidden, ok } from "../../libs/response-lib";
 
 export const getAllCoreSets = handler(
   parseStateAndYearParameters,
@@ -20,10 +21,7 @@ export const getAllCoreSets = handler(
     const { state, year } = request.parameters;
 
     if (!canReadStateData(request.user, state)) {
-      return {
-        status: StatusCodes.UNAUTHORIZED,
-        body: Errors.UNAUTHORIZED,
-      };
+      return forbidden(Errors.UNAUTHORIZED);
     }
 
     // using coreSetByYear to see if it's a year that should have coresets generated from login
@@ -63,12 +61,7 @@ export const getAllCoreSets = handler(
     // Update the progress measure numComplete
     await updateCoreSetProgress(state, year, results);
 
-    return {
-      status: StatusCodes.SUCCESS,
-      body: {
-        Items: results,
-      },
-    };
+    return ok({ Items: results });
   }
 );
 
@@ -76,15 +69,9 @@ export const getCoreSet = handler(parseCoreSetParameters, async (request) => {
   const { year, state, coreSet } = request.parameters;
 
   if (!canReadStateData(request.user, state)) {
-    return {
-      status: StatusCodes.UNAUTHORIZED,
-      body: Errors.UNAUTHORIZED,
-    };
+    return forbidden(Errors.UNAUTHORIZED);
   }
 
   const queryValue = await getCoreSetFromTable({ state, year, coreSet });
-  return {
-    status: StatusCodes.SUCCESS,
-    body: queryValue,
-  };
+  return ok(queryValue);
 });

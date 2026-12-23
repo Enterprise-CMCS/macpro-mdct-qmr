@@ -1,7 +1,11 @@
 import * as logger from "./debug-lib";
 import { APIGatewayProxyEvent, HandlerLambda, ParameterParser } from "../types";
-import { failure, buildResponse } from "./response-lib";
-import { Errors, StatusCodes } from "../utils/constants/constants";
+import {
+  unauthenticated,
+  badRequest,
+  internalServerError,
+} from "./response-lib";
+import { Errors } from "../utils/constants/constants";
 import { sanitizeObject } from "../utils/sanitize/sanitize";
 import { getUserFromEvent } from "./authentication";
 
@@ -21,12 +25,12 @@ export default function handler<TParams>(
 
       const user = await getUserFromEvent(event);
       if (!user) {
-        return buildResponse(StatusCodes.UNAUTHENTICATED, undefined);
+        return unauthenticated();
       }
 
       const parameters = parser(event);
       if (!parameters.allParamsValid) {
-        return buildResponse(StatusCodes.BAD_REQUEST, Errors.MISSING_DATA);
+        return badRequest(Errors.MISSING_DATA);
       }
 
       let body: object | undefined = undefined;
@@ -35,15 +39,11 @@ export default function handler<TParams>(
       }
       const request = { body, user, parameters };
 
-      // Run the Lambda
-      const { status, body: responseBody } = await lambda(request);
-      return buildResponse(status, responseBody);
+      return await lambda(request);
     } catch (error: any) {
       // Print debug messages
       logger.error("Error: %O", error);
-
-      const body = { error: error.message };
-      return failure(body);
+      return internalServerError(error.message);
     } finally {
       logger.flush();
     }

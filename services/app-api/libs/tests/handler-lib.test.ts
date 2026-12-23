@@ -4,6 +4,7 @@ import * as logger from "../debug-lib";
 import { emptyParser } from "../../utils/parseParameters";
 import { User } from "../../types";
 import { getUserFromEvent } from "../authentication";
+import { ok, StatusCodes } from "../response-lib";
 
 jest.mock("../debug-lib", () => ({
   ...jest.requireActual("../debug-lib"),
@@ -25,12 +26,12 @@ describe("Test Lambda Handler Lib", () => {
   });
 
   test("Test successful authorized lambda workflow", async () => {
-    const testFunc = jest.fn().mockReturnValue({ status: 200, body: "test" });
+    const testFunc = jest.fn().mockResolvedValue(ok("test"));
     const handler = handlerLib(emptyParser, testFunc);
 
     const res = await handler(testEvent);
 
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toContain("test");
     expect(logger.init).toHaveBeenCalled();
     expect(logger.debug).toHaveBeenCalledWith(
@@ -60,8 +61,8 @@ describe("Test Lambda Handler Lib", () => {
 
     expect(logger.error).toHaveBeenCalledWith("Error: %O", err);
     expect(logger.flush).toHaveBeenCalled();
-    expect(res.statusCode).toBe(500);
-    expect(res.body).toContain("Test Error");
+    expect(res.statusCode).toBe(StatusCodes.InternalServerError);
+    expect(res.body).toBe("Test Error");
     expect(testFunc).toHaveBeenCalledWith({
       body: {},
       parameters: { allParamsValid: true },

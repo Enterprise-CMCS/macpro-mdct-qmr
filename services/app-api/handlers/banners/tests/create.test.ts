@@ -1,6 +1,7 @@
 import { createBanner } from "../create";
 import { testBanner, proxyEvent } from "./proxyEvent";
-import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { Errors } from "../../../utils/constants/constants";
+import { StatusCodes } from "../../../libs/response-lib";
 import dynamoDb from "../../../libs/dynamodb-lib";
 import { UserRoles } from "@qmr/shared";
 import { getUserFromEvent } from "../../../libs/authentication";
@@ -32,19 +33,19 @@ describe("Test createBanner API method", () => {
   test("Test unauthorized user attempt", async () => {
     mockGetUser.mockResolvedValueOnce({ role: UserRoles.STATE_USER } as User);
     const res = await createBanner(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
   test("Test Successful Run of Banner Creation", async () => {
     const res = await createBanner(event);
-    expect(res.statusCode).toBe(StatusCodes.CREATED);
+    expect(res.statusCode).toBe(StatusCodes.Created);
   });
 
   test("Stores a banner without an identity header", async () => {
     const res = await createBanner(event);
 
-    expect(res.statusCode).toBe(StatusCodes.CREATED);
+    expect(res.statusCode).toBe(StatusCodes.Created);
     expect(dynamoDb.put).toHaveBeenCalledWith({
       TableName: process.env.BannersTable,
       Item: {
@@ -62,7 +63,7 @@ describe("Test createBanner API method", () => {
 
     const res = await createBanner(event);
 
-    expect(res.statusCode).toBe(StatusCodes.CREATED);
+    expect(res.statusCode).toBe(StatusCodes.Created);
     expect(dynamoDb.put).toHaveBeenCalledWith(
       expect.objectContaining({
         Item: expect.objectContaining({ lastAlteredBy: "admin-user" }),
@@ -84,37 +85,37 @@ describe("Test createBanner API method", () => {
 
     const res = await createBanner(event);
 
-    expect(res.statusCode).toBe(StatusCodes.SERVER_ERROR);
-    expect(res.body).toContain(Errors.INVALID_DATA);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
+    expect(res.body).toBe(Errors.INVALID_DATA);
     expect(dynamoDb.put).not.toHaveBeenCalled();
   });
 
   test("Test invalid banner data", async () => {
     event.body = JSON.stringify({ ...testBanner, title: "" });
     const res = await createBanner(event);
-    expect(res.statusCode).toBe(StatusCodes.SERVER_ERROR);
-    expect(res.body).toContain(Errors.INVALID_DATA);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
+    expect(res.body).toBe(Errors.INVALID_DATA);
   });
 
   test("Test bannerKey not provided throws bad request error", async () => {
     event.pathParameters = {};
     const res = await createBanner(event);
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.MISSING_DATA);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
+    expect(res.body).toBe(Errors.MISSING_DATA);
   });
 
   test("Test bannerKey empty throws bad request error", async () => {
     event.pathParameters = { bannerId: "" };
     const res = await createBanner(event);
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.MISSING_DATA);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
+    expect(res.body).toBe(Errors.MISSING_DATA);
   });
 
   test("Test bannerKey invalid throws bad request error", async () => {
     event.pathParameters = { bannerId: "bad-banner-id" };
     const res = await createBanner(event);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
-    expect(res.body).toContain(Errors.MISSING_DATA);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
+    expect(res.body).toBe(Errors.MISSING_DATA);
   });
 });

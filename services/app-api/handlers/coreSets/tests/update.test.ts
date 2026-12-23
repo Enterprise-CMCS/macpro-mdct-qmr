@@ -1,7 +1,8 @@
 import dynamodbLib from "../../../libs/dynamodb-lib";
 import { testEvent } from "../../../test-util/testEvents";
 import { editCoreSet } from "../update";
-import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { Errors } from "../../../utils/constants/constants";
+import { StatusCodes } from "../../../libs/response-lib";
 import { CoreSetAbbr, UserRoles } from "@qmr/shared";
 import { getUserFromEvent } from "../../../libs/authentication";
 import { User } from "../../../types";
@@ -42,7 +43,7 @@ describe("Testing Updating Core Set Functions", () => {
       state: "CO",
     } as User);
     const res = await editCoreSet(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
@@ -51,14 +52,14 @@ describe("Testing Updating Core Set Functions", () => {
       role: UserRoles.ADMIN,
     } as User);
     const res = await editCoreSet(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
   test("Test with missing path params", async () => {
     event.pathParameters = null;
     const res = await editCoreSet(event);
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -69,7 +70,7 @@ describe("Testing Updating Core Set Functions", () => {
       coreSet: CoreSetAbbr.ACS,
     };
     const res = await editCoreSet(event);
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -89,7 +90,7 @@ describe("Testing Updating Core Set Functions", () => {
         ":lastAlteredBy": "branchUser",
       },
     });
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toBeUndefined();
   });
 
@@ -109,7 +110,7 @@ describe("Testing Updating Core Set Functions", () => {
         ":submitted": false,
       },
     });
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toBeUndefined();
   });
 });

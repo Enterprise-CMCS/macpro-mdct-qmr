@@ -2,7 +2,8 @@ import { createCoreSet } from "../create";
 import { testEvent } from "../../../test-util/testEvents";
 import { measures } from "../../dynamoUtils/measureList";
 import { CoreSet, CoreSetAbbr, UserRoles } from "@qmr/shared";
-import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { Errors } from "../../../utils/constants/constants";
+import { StatusCodes } from "../../../libs/response-lib";
 import {
   getCoreSetFromTable,
   putCoreSetToTable,
@@ -51,7 +52,7 @@ describe("Testing the Create CoreSet Functions", () => {
       state: "CO",
     } as User);
     const res = await createCoreSet(event);
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
     expect(res.body).toContain(Errors.UNAUTHORIZED);
   });
 
@@ -60,7 +61,7 @@ describe("Testing the Create CoreSet Functions", () => {
     const list = measures[2021].filter((measure) => measure.type === "A");
     const res = await createCoreSet(event);
 
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
     expect(res.body).toBeUndefined();
     expect(putMeasureToTable).toHaveBeenCalledTimes(list.length);
     expect(putCoreSetToTable).toHaveBeenCalledTimes(1);
@@ -77,7 +78,7 @@ describe("Testing the Create CoreSet Functions", () => {
   test("Test createCoreSet but coreSet exists", async () => {
     jest.mocked(getCoreSetFromTable).mockResolvedValueOnce({} as CoreSet);
     const res = await createCoreSet(event);
-    expect(res.statusCode).toBe(StatusCodes.CONFLICT);
+    expect(res.statusCode).toBe(StatusCodes.Conflict);
     expect(res.body).toContain(Errors.CORESET_ALREADY_EXISTS);
   });
 
@@ -86,7 +87,7 @@ describe("Testing the Create CoreSet Functions", () => {
     mockEvent.pathParameters = null as any;
     const res = await createCoreSet(mockEvent);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -95,7 +96,7 @@ describe("Testing the Create CoreSet Functions", () => {
     mockEvent.pathParameters.year = "2019"; // invalid year
     const res = await createCoreSet(mockEvent);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 });

@@ -1,8 +1,9 @@
 import { fetchBanner } from "../fetch";
 import { APIGatewayProxyEvent, User } from "../../../types";
 import dynamoDb from "../../../libs/dynamodb-lib";
-import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { Errors } from "../../../utils/constants/constants";
 import { getUserFromEvent } from "../../../libs/authentication";
+import { StatusCodes } from "../../../libs/response-lib";
 
 jest.mock("../../../libs/authentication", () => ({
   getUserFromEvent: jest.fn(),
@@ -35,13 +36,13 @@ describe("Test fetchBanner API method", () => {
       Item: undefined,
     });
     const res = await fetchBanner(testEvent);
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
   });
 
   test("Test Successful Banner Fetch", async () => {
     const res = await fetchBanner(testEvent);
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
-    const parsedBody = JSON.parse(res.body);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
+    const parsedBody = JSON.parse(res.body!);
     expect(parsedBody.title).toEqual("test banner");
     expect(parsedBody.description).toEqual("test description");
     expect(parsedBody.startDate).toEqual(1000);
@@ -53,7 +54,7 @@ describe("Test fetchBanner API method", () => {
     testEvent.pathParameters = {};
     const res = await fetchBanner(testEvent);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -61,7 +62,7 @@ describe("Test fetchBanner API method", () => {
     testEvent.pathParameters = { bannerId: "" };
     const res = await fetchBanner(testEvent);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -69,7 +70,7 @@ describe("Test fetchBanner API method", () => {
     testEvent.pathParameters = { bannerId: "key-that-doesnt-exist" };
     const res = await fetchBanner(testEvent);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 });

@@ -1,10 +1,11 @@
 import { getRate } from "./../get";
 import { testEvent } from "../../../test-util/testEvents";
 import dynamodbLib from "../../../libs/dynamodb-lib";
-import { Errors, StatusCodes } from "../../../utils/constants/constants";
+import { Errors } from "../../../utils/constants/constants";
 import { getUserFromEvent } from "../../../libs/authentication";
 import { UserRoles } from "@qmr/shared";
 import { User } from "../../../types";
+import { StatusCodes } from "../../../libs/response-lib";
 
 jest.mock("../../../libs/authentication", () => ({
   getUserFromEvent: jest.fn(),
@@ -35,7 +36,7 @@ describe("Test Get Rate Handler", () => {
     const res = await getRate(event);
 
     expect(dynamodbLib.get).toHaveBeenCalled();
-    expect(res.statusCode).toBe(StatusCodes.SUCCESS);
+    expect(res.statusCode).toBe(StatusCodes.Ok);
   });
 
   it("should reject unauthorized requests", async () => {
@@ -47,7 +48,7 @@ describe("Test Get Rate Handler", () => {
     const res = await getRate(event);
 
     expect(dynamodbLib.get).toHaveBeenCalled();
-    expect(res.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.statusCode).toBe(StatusCodes.Forbidden);
   });
 
   it("Test Fetching a Rate with missing path params", async () => {
@@ -55,7 +56,7 @@ describe("Test Get Rate Handler", () => {
 
     const res = await getRate(event);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 
@@ -69,7 +70,7 @@ describe("Test Get Rate Handler", () => {
 
     const res = await getRate(event);
 
-    expect(res.statusCode).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.statusCode).toBe(StatusCodes.BadRequest);
     expect(res.body).toContain(Errors.MISSING_DATA);
   });
 });
