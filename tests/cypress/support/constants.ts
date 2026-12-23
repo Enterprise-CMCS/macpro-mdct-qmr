@@ -72,6 +72,7 @@ export const measureAbbrList = {
     "PPC2-CH",
     "SFM-CH",
     "TFL-CH",
+    "TSC-CH",
     "W30-CH",
     "WCC-CH",
     "WCV-CH",

@@ -98,6 +98,7 @@ const twentyTwentySevenMeasures = {
   "SS-4-HH": SSHH,
   "SS-5-HH": SSHH,
   "TFL-CH": measureTemplate,
+  "TSC-CH": measureTemplate,
   "W30-CH": measureTemplate,
   "WCC-CH": measureTemplate,
   "WCV-CH": measureTemplate,

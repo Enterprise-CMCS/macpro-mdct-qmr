@@ -346,6 +346,15 @@ export const measureList2027: MeasureMetaData[] = [
   },
   {
     type: "C",
+    measure: "TSC-CH",
+    stratificationRequired: [
+      CoreSetAbbr.CCS,
+      CoreSetAbbr.CCSC,
+      CoreSetAbbr.CCSM,
+    ],
+  },
+  {
+    type: "C",
     measure: "W30-CH",
     measureType: MandatoryTags.Mandatory,
     stratificationRequired: [
