@@ -1390,6 +1390,31 @@ export const data = {
         ],
         "categories": [{"id":"0YSQj5", "label": "", "text":""}]
     },
+    "TSC-AD": {
+        "qualifiers": [
+            {
+                "label": "Tobacco Use Screening: Ages 18 to 64",
+                "text": "Tobacco Use Screening: Ages 18 to 64",
+                "id": "RAnpFj"
+            },
+            {
+                "label": "Cessation Intervention: Ages 18 to 64",
+                "text": "Cessation Intervention: Ages 18 to 64",
+                "id": "rAYns1"
+            },
+                        {
+                "label": "Tobacco Use Screening: Age 65 and Older",
+                "text": "Tobacco Use Screening: Age 65 and Older",
+                "id": "xt42MG"
+            },
+            {
+                "label": "Cessation Intervention: Age 65 and Older",
+                "text": "Cessation Intervention: Age 65 and Older",
+                "id": "k26CRl"
+            }
+        ],
+        "categories": [{"id":"cazJHk", "label": "", "text":""}]
+    },
     "TSC-CH": {
         "qualifiers": [
             {
