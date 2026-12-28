@@ -63,4 +63,10 @@ export const data: MeasureTemplateData = {
     "validateOneQualDenomHigherThanOtherDenomPM",
     "validateYearFormat",
   ],
+  override: {
+    validateOneQualDenomHigherThanOtherDenom: [
+      { higherIndex: 0, lowerIndex: 1 },
+      { higherIndex: 2, lowerIndex: 3 },
+    ],
+  },
 };
