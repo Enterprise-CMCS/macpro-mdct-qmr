@@ -49,7 +49,7 @@ const twentyTwentySevenMeasures = {
   "DEV-CH": measureTemplate,
   // "DOE-AD": measureTemplate, // TO DO: replace with real measure
   "EDV-AD": measureTemplate,
-  // "EHBC-AD": measureTemplate, // TO DO: replace with real measure
+  "EHBC-AD": measureTemplate,
   "FUA-AD": measureTemplate,
   "FUA-CH": measureTemplate,
   "FUA-HH": measureTemplate,

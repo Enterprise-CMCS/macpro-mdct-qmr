@@ -47,7 +47,10 @@ export const getOtherPerformanceMeasureRateArray = (
   return otherPmData;
 };
 
-/** Utility function for converting oms data to be the same as returned performance measure. Encourages shared validations. */
+/**
+ * Utility function for converting oms data to be the same as returned performance measure.
+ * Encourages shared validations.
+ */
 export const convertOmsDataToRateArray = (
   categories: LabelData[],
   qualifiers: LabelData[],
@@ -146,13 +149,13 @@ export const omsLocationDictionary = (
 export const getDeviationNDRArray = (
   deviationOptions: Types.DeviationFromMeasureSpecificationCheckboxes[typeof DC.DEVIATION_OPTIONS],
   data: Types.DeviationFromMeasureSpecificationCheckboxes[typeof DC.DEVIATIONS],
-  ageGroups?: boolean
+  qualifiers?: boolean
 ) => {
   let deviationArray: any[] = [];
   deviationOptions?.forEach((option) => {
-    const objectToSearch = ageGroups && data ? data[option] : data;
+    const objectToSearch = qualifiers && data ? data[option] : data;
     if (objectToSearch) {
-      if (ageGroups) {
+      if (qualifiers) {
         if (objectToSearch.RateDeviationsSelected) {
           deviationArray.push(objectToSearch);
         } else {

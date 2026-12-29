@@ -6,7 +6,7 @@ import { DefaultFormDataLegacy, DefaultFormData } from "shared/types/FormData";
 
 export const test_setup = (data: DefaultFormDataLegacy | DefaultFormData) => {
   return {
-    ageGroups: exampleData.qualifiers!,
+    qualifiers: exampleData.qualifiers!,
     performanceMeasureArray: getPerfMeasureRateArray(data, exampleData),
     OPM: data[DC.OPM_RATES],
   };

@@ -164,7 +164,7 @@ const omsValidations = (func: ValidationFunction, PMD: MeasureTemplateData) => {
       return sets.map((set) =>
         GV.validateEqualQualifierOfCategoryDenominatorsOMS(
           categories.filter((cat) => set.categories.includes(cat.id)),
-          qualifiers.filter((age) => set.ageGroups.includes(age.id))
+          qualifiers.filter((age) => set.qualifiers.includes(age.id))
         )
       );
     default:
@@ -422,7 +422,7 @@ export const validationTemplate = (
           GV.validateEqualQualifierOfCategoryDenominatorsPM(
             data,
             categories.filter((cat) => set.categories.includes(cat.id)),
-            qualifiers.filter((age) => set.ageGroups.includes(age.id))
+            qualifiers.filter((age) => set.qualifiers.includes(age.id))
           )
         );
       default:

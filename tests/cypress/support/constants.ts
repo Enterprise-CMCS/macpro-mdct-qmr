@@ -22,7 +22,7 @@ export const measureAbbrList = {
     "CPA-AD",
     // "DOE-AD", //TO-DO: turn on when measure has been added
     "EDV-AD",
-    // "EHBC-AD", //TO-DO: turn on when measure has been added
+    "EHBC-AD",
     "FUA-AD",
     "FUH-AD",
     "FUM-AD",

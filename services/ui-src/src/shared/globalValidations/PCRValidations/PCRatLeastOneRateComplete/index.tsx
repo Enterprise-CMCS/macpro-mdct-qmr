@@ -5,7 +5,7 @@ import { validatePartialRateCompletionPM } from "../../validatePartialRateComple
 export const PCRatLeastOneRateComplete = (
   performanceMeasureArray: any,
   OPM: any,
-  ageGroups: LabelData[],
+  qualifiers: LabelData[],
   errorLocation: string = "Performance Measure/Other Performance Measure",
   omsFlag = false
 ) => {
@@ -26,13 +26,13 @@ export const PCRatLeastOneRateComplete = (
   //    For a complete measure the sum of the booleans will equal the length of the age groups
   if (error) {
     performanceMeasureArray?.forEach((_performanceObj: any) => {
-      if (_performanceObj.length === ageGroups.length) {
+      if (_performanceObj.length === qualifiers.length) {
         const values = _performanceObj.map((obj: any) => {
           if (obj?.value) return true;
           return false;
         });
         const sum = values.reduce((x: any, y: any) => x + y);
-        if (sum === ageGroups.length) error = false;
+        if (sum === qualifiers.length) error = false;
       }
     });
   }
@@ -45,7 +45,7 @@ export const PCRatLeastOneRateComplete = (
   }
 
   if (OPM && !omsFlag) {
-    errorArray.push(...validatePartialRateCompletionPM([], OPM, ageGroups));
+    errorArray.push(...validatePartialRateCompletionPM([], OPM, qualifiers));
   }
 
   return errorArray;

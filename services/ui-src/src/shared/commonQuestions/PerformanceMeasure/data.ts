@@ -1,3 +1,5 @@
+import { JSX } from "react";
+import { ValidationFunction } from "shared/types/MeasureTemplate";
 import { ndrFormula } from "types";
 import { LabelData } from "utils";
 
@@ -9,11 +11,17 @@ export interface PerformanceMeasureData {
   ndrFormulas?: ndrFormula[];
   customPrompt?: string; // Default: "Enter a number for the numerator and the denominator. Rate will auto-calculate:"
   questionText?: string[];
+  /**
+   * A catch-all replacement, for when the rate description does not fit into
+   * questionListItems, questionListOrderedItems, questionListTitles, etc.
+   */
+  questionSubElement?: JSX.Element;
   questionListItems?: string[];
   questionListOrderedItems?: string[];
   questionListTitles?: string[];
   questionSubtext?: string[];
   questionSubtextTitles?: string[];
+  validations?: ValidationFunction[];
 }
 
 /** Example data built from IETAD */

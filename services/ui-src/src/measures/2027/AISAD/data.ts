@@ -64,8 +64,10 @@ export const data: MeasureTemplateData = {
   ],
   override: {
     validateEqualQualifierOfCategoryDenominators: [
-      { categories: ["VZ0nYO", "2Bh7J8"], ageGroups: ["xz7TUf", "VooeEU"] },
-      { categories: ["HCnSrs", "B4SxBy"], ageGroups: ["VooeEU"] },
+      // Categories Influenza, Tdap; Qualifiers 19-64, 65+
+      { categories: ["VZ0nYO", "2Bh7J8"], qualifiers: ["xz7TUf", "VooeEU"] },
+      // Categories Zoster, Pneumococcal; Qualifier 65+
+      { categories: ["HCnSrs", "B4SxBy"], qualifiers: ["VooeEU"] },
     ],
   },
 };
