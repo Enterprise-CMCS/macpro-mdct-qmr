@@ -12,12 +12,12 @@ describe("atLeastOneRateComplete", () => {
     data: DefaultFormData,
     errorMessage?: string
   ): FormError[] => {
-    const { ageGroups, performanceMeasureArray, OPM } = HELP.test_setup(data);
+    const { qualifiers, performanceMeasureArray, OPM } = HELP.test_setup(data);
     return [
       ...validateAtLeastOneRateComplete(
         performanceMeasureArray,
         OPM,
-        ageGroups,
+        qualifiers,
         undefined,
         errorMessage
       ),

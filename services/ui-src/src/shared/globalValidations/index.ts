@@ -20,6 +20,7 @@ export * from "shared/globalValidations/validateFfsRadioButtonCompletion";
 export * from "shared/globalValidations/validateRateNotZero";
 export * from "shared/globalValidations/validateNumeratorsLessThanDenominators";
 export * from "shared/globalValidations/validateOneCatRateHigherThanOtherCat";
+export * from "shared/globalValidations/validateOneCategoryDenomHigherThanOtherDenom";
 export * from "shared/globalValidations/validateOneQualDenomHigherThanOtherDenomOMS";
 export * from "shared/globalValidations/validateOneQualRateHigherThanOtherQual";
 export * from "shared/globalValidations/validateReasonForNotReporting";

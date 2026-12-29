@@ -26,6 +26,7 @@ import { data as COLAD_Data } from "./COLAD/data";
 import { data as COLHH_Data } from "./COLHH/data";
 import { data as DEVCH_Data } from "./DEVCH/data";
 import { data as EDVAD_Data } from "./EDVAD/data";
+import { data as EHBCAD_Data } from "./EHBCAD/data";
 import { data as FUAAD_Data } from "./FUAAD/data";
 import { data as FUACH_Data } from "./FUACH/data";
 import { data as FUAHH_Data } from "./FUAHH/data";
@@ -98,6 +99,7 @@ export const measureTemplateData: { [measure: string]: any } = {
   "COL-HH": { data: COLHH_Data, validationFunctions: validationFunctions },
   "DEV-CH": { data: DEVCH_Data, validationFunctions: validationFunctions },
   "EDV-AD": { data: EDVAD_Data, validationFunctions: validationFunctions },
+  "EHBC-AD": { data: EHBCAD_Data, validationFunctions: validationFunctions },
   "FUA-AD": { data: FUAAD_Data, validationFunctions: validationFunctions },
   "FUA-CH": { data: FUACH_Data, validationFunctions: validationFunctions },
   "FUA-HH": { data: FUAHH_Data, validationFunctions: validationFunctions },

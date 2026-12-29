@@ -131,8 +131,27 @@ const omsValidations = (func: ValidationFunction, PMD: MeasureTemplateData) => {
       return GV.validateRateZeroOMS();
     case "validateRateNotZeroOMS":
       return GV.validateRateNotZeroOMS();
+    case "validateOneCategoryDenomHigherThanOtherDenomOMS":
+      return (
+        PMD.override?.validateOneCategoryDenomHigherThanOtherDenom ?? []
+      ).flatMap(({ higherCategory, lowerCategory }) =>
+        GV.validateOneCategoryDenomHigherThanOtherDenomOMS(
+          higherCategory,
+          lowerCategory
+        )
+      );
     case "validateOneQualDenomHigherThanOtherDenomOMS":
-      return GV.validateOneQualDenomHigherThanOtherDenomOMS();
+      if (PMD.override?.validateOneQualDenomHigherThanOtherDenom) {
+        return PMD.override.validateOneQualDenomHigherThanOtherDenom.flatMap(
+          ({ higherIndex, lowerIndex }) =>
+            GV.validateOneQualDenomHigherThanOtherDenomOMS(
+              higherIndex,
+              lowerIndex
+            )
+        );
+      } else {
+        return GV.validateOneQualDenomHigherThanOtherDenomOMS();
+      }
     case "validateOMSTotalNDR":
       return GV.validateOMSTotalNDR();
     case "validateEqualQualifierDenominatorsOMS":
@@ -168,7 +187,7 @@ const omsValidations = (func: ValidationFunction, PMD: MeasureTemplateData) => {
       return sets.map((set) =>
         GV.validateEqualQualifierOfCategoryDenominatorsOMS(
           categories.filter((cat) => set.categories.includes(cat.id)),
-          qualifiers.filter((age) => set.ageGroups.includes(age.id))
+          qualifiers.filter((age) => set.qualifiers.includes(age.id))
         )
       );
     default:
@@ -255,11 +274,40 @@ export const validationTemplate = (
           OPM,
           qualifiers
         );
+      case "validateOneCategoryDenomHigherThanOtherDenomPM":
+        return (
+          PMD.override?.validateOneCategoryDenomHigherThanOtherDenom ?? []
+        ).flatMap(({ higherCategory, lowerCategory }) =>
+          GV.validateOneCategoryDenomHigherThanOtherDenomPM(
+            data,
+            {
+              categories,
+              qualifiers,
+            },
+            higherCategory,
+            lowerCategory
+          )
+        );
       case "validateOneQualDenomHigherThanOtherDenomPM":
-        return GV.validateOneQualDenomHigherThanOtherDenomPM(data, {
-          categories,
-          qualifiers,
-        });
+        if (PMD.override?.validateOneQualDenomHigherThanOtherDenom) {
+          return PMD.override.validateOneQualDenomHigherThanOtherDenom.flatMap(
+            ({ higherIndex, lowerIndex }) =>
+              GV.validateOneQualDenomHigherThanOtherDenomPM(
+                data,
+                {
+                  categories,
+                  qualifiers,
+                },
+                higherIndex,
+                lowerIndex
+              )
+          );
+        } else {
+          return GV.validateOneQualDenomHigherThanOtherDenomPM(data, {
+            categories,
+            qualifiers,
+          });
+        }
       case "validateTotalNDR":
         return GV.validateTotalNDR(
           performanceMeasureArray,
@@ -432,7 +480,7 @@ export const validationTemplate = (
           GV.validateEqualQualifierOfCategoryDenominatorsPM(
             data,
             categories.filter((cat) => set.categories.includes(cat.id)),
-            qualifiers.filter((age) => set.ageGroups.includes(age.id))
+            qualifiers.filter((age) => set.qualifiers.includes(age.id))
           )
         );
       default:

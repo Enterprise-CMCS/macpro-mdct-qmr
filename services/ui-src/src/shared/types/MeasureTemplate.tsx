@@ -24,20 +24,31 @@ export interface customData {
 }
 
 export const validationFunctions = [
-  "validateRequiredRadioButtonForCombinedRates",
-  "validateAtLeastOneDeviationFieldFilled",
   "validateReasonForNotReporting",
+  "validateDeviationTextFieldFilled",
+  "validateAtLeastOneDataSourceType",
   "validateAtLeastOneDataSource",
-  "validateBothDatesCompleted",
   "validateYearFormat",
+  "validateDateRangeRadioButtonCompletion",
+  "validateBothDatesCompleted",
+  "validateAtLeastOneDefinitionOfPopulation",
+  "validateAtLeastOneDeliverySystem",
+  "validateFfsRadioButtonCompletion",
+  "validateOPMRates",
+
   "validateAtLeastOneRateComplete",
   "validateRateZeroPM",
-  "validateRateNotZeroPM",
-  "validateNumeratorsLessThanDenominatorsPM",
-  "validateOneQualDenomHigherThanOtherDenomPM",
   "validateRateZeroOMS",
+  "validateRateNotZeroPM",
   "validateRateNotZeroOMS",
+  "validateNumeratorsLessThanDenominatorsPM",
   "validateNumeratorLessThanDenominatorOMS",
+
+  "validateRequiredRadioButtonForCombinedRates",
+  "validateAtLeastOneDeviationFieldFilled",
+  "validateOneCategoryDenomHigherThanOtherDenomPM",
+  "validateOneCategoryDenomHigherThanOtherDenomOMS",
+  "validateOneQualDenomHigherThanOtherDenomPM",
   "validateOneQualDenomHigherThanOtherDenomOMS",
   "validateOMSTotalNDR",
   "validateOneCatRateHigherThanOtherCatOMS",
@@ -60,17 +71,12 @@ export const validationFunctions = [
   "validateEqualCategoryDenominatorsOMS",
   "validateOneQualRateHigherThanOtherQualPM",
   "ComplexValueSameCrossCategory",
-  "validateFfsRadioButtonCompletion",
-  "validateAtLeastOneDataSourceType",
-  "validateDateRangeRadioButtonCompletion",
-  "validateDeviationTextFieldFilled",
-  "validateOPMRates",
   "validateHedisYear",
-  "validateAtLeastOneDeliverySystem",
-  "validateAtLeastOneDefinitionOfPopulation",
-  "validateSameDenominatorSetsOMS",
+  /** If data source is Hybrid or CMRR, hybrid population must be included */
   "validateHybridMeasurePopulation",
+  /** Every category should have the same denominator */
   "validateEqualQualifierOfCategoryDenominatorsOMS",
+  /** Every category should have the same denominator */
   "validateEqualQualifierOfCategoryDenominatorsPM",
   "validateCollecting",
   "validateOneQualRateLessThanOrEqualToOtherQualRatesOMS",
@@ -78,6 +84,32 @@ export const validationFunctions = [
 ] as const;
 
 export type ValidationFunction = (typeof validationFunctions)[number];
+
+/** These validations are used by every measure */
+export const globalValidations: ValidationFunction[] = [
+  "validateReasonForNotReporting",
+  "validateDeviationTextFieldFilled",
+  "validateAtLeastOneDataSourceType",
+  "validateAtLeastOneDataSource",
+  "validateYearFormat",
+  "validateDateRangeRadioButtonCompletion",
+  "validateBothDatesCompleted",
+  "validateAtLeastOneDefinitionOfPopulation",
+  "validateAtLeastOneDeliverySystem",
+  "validateFfsRadioButtonCompletion",
+  "validateOPMRates",
+];
+
+/** These validations should be used by every measure, unless there is a good reason */
+export const commonValidations: ValidationFunction[] = [
+  "validateAtLeastOneRateComplete",
+  "validateRateZeroPM",
+  "validateRateZeroOMS",
+  "validateRateNotZeroPM",
+  "validateRateNotZeroOMS",
+  "validateNumeratorsLessThanDenominatorsPM",
+  "validateNumeratorLessThanDenominatorOMS",
+];
 
 export interface MeasureTemplateData {
   type: string;
@@ -124,13 +156,21 @@ export interface MeasureTemplateData {
     };
     validateEqualQualifierOfCategoryDenominators?: {
       categories: string[];
-      ageGroups: string[];
+      qualifiers: string[];
     }[];
     validateOneQualRateLessThanOrEqualToOtherQualRates?: {
       qualId?: string;
       otherQualIds?: string[];
       errorMessage?: string;
     };
+    validateOneQualDenomHigherThanOtherDenom?: {
+      higherIndex: number;
+      lowerIndex: number;
+    }[];
+    validateOneCategoryDenomHigherThanOtherDenom?: {
+      higherCategory: string;
+      lowerCategory: string;
+    }[];
   };
 }
 

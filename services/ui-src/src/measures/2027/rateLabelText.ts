@@ -1,9 +1,11 @@
 /**
  * Attention
  * Changing the labels will change how the measure data is shaped and should not be done unless that is the desired result.
- * Changing the text property of these objects will change the text that is displayed to the user.
- * Changing the id's will affect the save data in the database and also how the client pulls the data. NEVER CHANGE THEM.
- * id's are randomly generated from https://shortunique.id/. If there's a qualifiers that is called Total, use the word "Total" as the id
+ * Changing the text property of these objects will change what we display to the user.
+ * NEVER change the IDs. It would will affect the save data in the database and also how the client pulls the data.
+ * If there's a qualifier that is called Total, use the word "Total" as the ID.
+ * Generate new IDs randomly using https://shortunique.id/ or this bash command:
+ *   node -e "console.log([0,0,0,0,0,0].map(_=>Math.random()*62).map(n=>String.fromCharCode(n<10?n+48:n<36?n+55:n+61)).join(''))"
  */
 
 export const data = {
@@ -599,6 +601,44 @@ export const data = {
             },
         ],
         "categories": [{"id":"EXQjVl", "label": "", "text":""}]
+    },
+    "EHBC-AD": {
+        "qualifiers": [
+            {
+                "label": "Total Adult Population",
+                "text": "Total Adult Population",
+                "id": "dybGRU",
+            },
+            {
+                "label": "Beneficiaries Diagnosed With OUD",
+                "text": "Beneficiaries Diagnosed With OUD",
+                "id": "diJJet",
+                "excludeFromOMS": true,
+            },
+            {
+                "label": "Pregnant Women",
+                "text": "Pregnant Women",
+                "id": "cNFDIS",
+                "excludeFromOMS": true,
+            },
+        ],
+        "categories": [
+            {
+                "label":"HBV Testing",
+                "text":"HBV Testing",
+                "id":"FZX9ST",
+            },
+            {
+                "label":"HCV Testing",
+                "text":"HCV Testing",
+                "id":"7ObTUw",
+            },
+            {
+                "label":"HCV Treatment",
+                "text":"HCV Treatment",
+                "id":"P7MS1O",
+            },
+        ],
     },
     "FUA-AD": {
         "qualifiers": [

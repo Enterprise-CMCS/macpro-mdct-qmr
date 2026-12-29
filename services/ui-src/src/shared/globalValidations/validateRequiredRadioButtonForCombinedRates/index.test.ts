@@ -8,11 +8,7 @@ describe("validateRequiredRadioButtonForCombinedRates", () => {
   let errorArray: FormError[];
 
   const _check_errors = (data: any, numErrors: number) => {
-    const { ageGroups, performanceMeasureArray, OPM } = test_setup(data);
-    ageGroups;
-    performanceMeasureArray;
-    OPM;
-
+    test_setup(data);
     errorArray = [...validateRequiredRadioButtonForCombinedRates(data)];
     expect(errorArray.length).toBe(numErrors);
   };

@@ -240,6 +240,11 @@ export const PerformanceMeasure = ({
           })}
         </CUI.Stack>
       )}
+      {data.questionSubElement && (
+        <div style={{ marginTop: "-1rem", marginBottom: "1rem" }}>
+          {data.questionSubElement}
+        </div>
+      )}
       {data.questionListItems && (
         <CUI.UnorderedList m="5" ml="10" spacing={5}>
           {data.questionListItems.map((item, idx) => {
