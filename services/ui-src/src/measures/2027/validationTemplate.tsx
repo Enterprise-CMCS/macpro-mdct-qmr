@@ -9,6 +9,8 @@ import {
 import { OtherRatesFields } from "shared/types";
 import { CoreSetIdentifier } from "@qmr/shared";
 
+const defaultDenominatorComparisonPairs = [{ higherIndex: 0, lowerIndex: 1 }];
+
 const sortOMSValidations = (
   OPM: OtherRatesFields[],
   PMD: MeasureTemplateData
@@ -132,7 +134,12 @@ const omsValidations = (func: ValidationFunction, PMD: MeasureTemplateData) => {
     case "validateRateNotZeroOMS":
       return GV.validateRateNotZeroOMS();
     case "validateOneQualDenomHigherThanOtherDenomOMS":
-      return GV.validateOneQualDenomHigherThanOtherDenomOMS();
+      return (
+        PMD.override?.validateOneQualDenomHigherThanOtherDenom ??
+        defaultDenominatorComparisonPairs
+      ).map(({ higherIndex, lowerIndex }) =>
+        GV.validateOneQualDenomHigherThanOtherDenomOMS(higherIndex, lowerIndex)
+      );
     case "validateOMSTotalNDR":
       return GV.validateOMSTotalNDR();
     case "validateEqualQualifierDenominatorsOMS":
@@ -256,10 +263,17 @@ export const validationTemplate = (
           qualifiers
         );
       case "validateOneQualDenomHigherThanOtherDenomPM":
-        return GV.validateOneQualDenomHigherThanOtherDenomPM(data, {
-          categories,
-          qualifiers,
-        });
+        return (
+          PMD.override?.validateOneQualDenomHigherThanOtherDenom ??
+          defaultDenominatorComparisonPairs
+        ).flatMap(({ higherIndex, lowerIndex }) =>
+          GV.validateOneQualDenomHigherThanOtherDenomPM(
+            data,
+            { categories, qualifiers },
+            higherIndex,
+            lowerIndex
+          )
+        );
       case "validateTotalNDR":
         return GV.validateTotalNDR(
           performanceMeasureArray,

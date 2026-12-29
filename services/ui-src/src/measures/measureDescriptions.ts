@@ -693,6 +693,8 @@ export const measureDescriptions: MeasureList = {
     "PRS-CH": "Prenatal Immunization Status: Under Age 21 ",
     "SFM-CH": "Sealant Receipt on Permanent First Molars",
     "TFL-CH": "Prevention: Topical Fluoride for Children",
+    "TSC-AD":
+      "Tobacco Use Screening and Cessation Intervention: Ages 18 and older",
     "TSC-CH": "Tobacco Use Screening and Cessation Intervention: Ages 12 to 17",
     "W30-CH": "Well-Child Visits in the First 30 Months of Life",
     "WCC-CH":

@@ -183,6 +183,11 @@ export const measureList2027: MeasureMetaData[] = [
     typeTagForCoreSets: [CoreSetAbbr.ACSM, CoreSetAbbr.ACS],
   },
   {
+    type: "A",
+    measure: "TSC-AD",
+    stratificationRequired: [CoreSetAbbr.ACSM, CoreSetAbbr.ACS],
+  },
+  {
     type: "C",
     measure: "AAB-CH",
     measureType: MandatoryTags.Mandatory,

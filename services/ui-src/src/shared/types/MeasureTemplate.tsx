@@ -104,9 +104,13 @@ export interface MeasureTemplateData {
       increment?: number;
     }[];
     validateOneCatRateHigherThanOtherCatPM?: { increment: number };
+    validateOneQualDenomHigherThanOtherDenom?: {
+      higherIndex: number;
+      lowerIndex: number;
+    }[];
     validateDualPopInformationPM?: {
       dualPopInfoArray?: boolean;
-      ageIndex: number;
+      ageIndex: number | number[];
       errorLabel?: string;
     };
     validateEqualCategoryDenominatorsPM?: {

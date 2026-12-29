@@ -67,6 +67,7 @@ import { data as SAAAD_Data } from "./SAAAD/data";
 import { data as SFMCH_Data } from "./SFMCH/data";
 import { data as SSDAD_Data } from "./SSDAD/data";
 import { data as TFLCH_Data } from "./TFLCH/data";
+import { data as TSCAD_Data } from "./TSCAD/data";
 import { data as TSCCH_Data } from "./TSCCH/data";
 import { data as W30CH_Data } from "./W30CH/data";
 import { data as WCCCH_Data } from "./WCCCH/data";
@@ -98,7 +99,6 @@ export const measureTemplateData: { [measure: string]: any } = {
   "COL-AD": { data: COLAD_Data, validationFunctions: validationFunctions },
   "COL-HH": { data: COLHH_Data, validationFunctions: validationFunctions },
   "DEV-CH": { data: DEVCH_Data, validationFunctions: validationFunctions },
-  "TSC-CH": { data: TSCCH_Data, validationFunctions: validationFunctions },
   "EDV-AD": { data: EDVAD_Data, validationFunctions: validationFunctions },
   "FUA-AD": { data: FUAAD_Data, validationFunctions: validationFunctions },
   "FUA-CH": { data: FUACH_Data, validationFunctions: validationFunctions },
@@ -141,6 +141,8 @@ export const measureTemplateData: { [measure: string]: any } = {
   "SFM-CH": { data: SFMCH_Data, validationFunctions: validationFunctions },
   "SSD-AD": { data: SSDAD_Data, validationFunctions: validationFunctions },
   "TFL-CH": { data: TFLCH_Data, validationFunctions: validationFunctions },
+  "TSC-AD": { data: TSCAD_Data, validationFunctions: validationFunctions },
+  "TSC-CH": { data: TSCCH_Data, validationFunctions: validationFunctions },
   "W30-CH": { data: W30CH_Data, validationFunctions: validationFunctions },
   "WCC-CH": { data: WCCCH_Data, validationFunctions: validationFunctions },
   "WCV-CH": { data: WCVCH_Data, validationFunctions: validationFunctions },
