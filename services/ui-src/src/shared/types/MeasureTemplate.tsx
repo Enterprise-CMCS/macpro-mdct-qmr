@@ -110,7 +110,7 @@ export interface MeasureTemplateData {
     }[];
     validateDualPopInformationPM?: {
       dualPopInfoArray?: boolean;
-      ageIndex: number;
+      ageIndex: number | number[];
       errorLabel?: string;
     };
     validateEqualCategoryDenominatorsPM?: {

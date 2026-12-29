@@ -62,8 +62,12 @@ export const data: MeasureTemplateData = {
     "validateOneQualDenomHigherThanOtherDenomOMS",
     "validateOneQualDenomHigherThanOtherDenomPM",
     "validateYearFormat",
+    "validateDualPopInformationPM",
   ],
   override: {
+    validateDualPopInformationPM: {
+      ageIndex: 2, // Screening 65+
+    },
     validateOneQualDenomHigherThanOtherDenom: [
       { higherIndex: 0, lowerIndex: 1 },
       { higherIndex: 2, lowerIndex: 3 },

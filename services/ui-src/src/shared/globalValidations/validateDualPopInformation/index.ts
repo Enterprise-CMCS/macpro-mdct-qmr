@@ -31,7 +31,7 @@ export const getLabels = (
 export const validateDualPopInformationPM = (
   performanceMeasureArray: FormRateField[][],
   OPM: any,
-  age65PlusIndex: number,
+  age65PlusIndex: number | number[],
   DefinitionOfDenominator: string[] | undefined,
   errorReplacementText: string = "Age 65 and Older",
   coreSet?: CoreSetIdentifier
@@ -51,15 +51,12 @@ export const validateDualPopInformationPM = (
   const errorArray: FormError[] = [];
   const filledInData: FormRateField[] = [];
   performanceMeasureArray?.forEach((performanceMeasure) => {
-    if (
-      performanceMeasure &&
-      performanceMeasure[age65PlusIndex] &&
-      performanceMeasure[age65PlusIndex].denominator &&
-      performanceMeasure[age65PlusIndex].numerator &&
-      performanceMeasure[age65PlusIndex].rate
-    ) {
-      filledInData.push(performanceMeasure[age65PlusIndex]);
-    }
+    [age65PlusIndex].flat().forEach((index) => {
+      const rateField = performanceMeasure?.[index];
+      if (rateField?.denominator && rateField.numerator && rateField.rate) {
+        filledInData.push(rateField);
+      }
+    });
   });
 
   if (!dualEligible && filledInData.length > 0 && labels.checkmarkWarning) {

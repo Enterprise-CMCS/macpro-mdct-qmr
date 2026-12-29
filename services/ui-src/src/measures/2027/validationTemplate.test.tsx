@@ -149,4 +149,25 @@ describe("Test validationTemplate", () => {
     // one error per age group, for both PM and OMS
     expect(errors).toHaveLength(4);
   });
+
+  it("warns when TSC-AD is dual-eligible without 65+ data", () => {
+    const formData: FormData = {
+      ...defaultFormData,
+      ...generatePmQualifierRateData(tscAd.performanceMeasure, [
+        { numerator: "1", denominator: "20", rate: "5.0" },
+        {},
+        {},
+        {},
+      ]),
+      [DC.DEFINITION_OF_DENOMINATOR]: [
+        DC.DENOMINATOR_INC_MEDICAID_DUAL_ELIGIBLE,
+      ],
+    };
+    // the check is skipped when Other Performance Measure rates exist
+    delete (formData as Partial<FormData>)[DC.OPM_RATES];
+    const errors = validationTemplate(formData, tscAd);
+    expect(
+      errors.filter((error) => error.errorMessage.includes("Age 65 and Older"))
+    ).toHaveLength(1);
+  });
 });
