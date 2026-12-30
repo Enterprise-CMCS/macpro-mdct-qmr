@@ -8,6 +8,7 @@ import {
 } from "shared/types/MeasureTemplate";
 import { OtherRatesFields } from "shared/types";
 import { CoreSetIdentifier } from "@qmr/shared";
+import { validateAAFTotals } from "./AAFAD/validation";
 
 const sortOMSValidations = (
   OPM: OtherRatesFields[],
@@ -269,6 +270,8 @@ export const validationTemplate = (
             ? validateTotalNDRErrorMessage
             : undefined
         );
+      case "validateAAFTotals":
+        return validateAAFTotals(performanceMeasureArray);
       case "validateEqualQualifierDenominatorsPM":
         //FUH-AD, FUH-CH, IET-AD, IET-HH, SFM-CH, W30-CH
         if (PMD.override?.validateEqualQualifierDenominatorsPM?.category) {

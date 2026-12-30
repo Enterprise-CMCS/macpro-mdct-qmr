@@ -612,6 +612,8 @@ export const measureDescriptions: MeasureList = {
     // Adult
     "AAB-AD":
       "Avoidance of Antibiotic Treatment for Acute Bronchitis/Bronchiolitis: Age 18 And Older",
+    "AAF-AD":
+      "Follow-Up After Acute and Urgent Care Visits for Asthma: Ages 18 to 64",
     "AIS-AD": "Adult Immunization Status",
     "BCS-AD": "Breast Cancer Screening",
     "CBP-AD": "Controlling High Blood Pressure",
