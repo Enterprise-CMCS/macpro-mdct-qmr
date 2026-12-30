@@ -20,6 +20,10 @@ export const measureList2027: MeasureMetaData[] = [
   },
   {
     type: "A",
+    measure: "AAF-AD",
+  },
+  {
+    type: "A",
     measure: "AIS-AD",
   },
   {
