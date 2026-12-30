@@ -9,6 +9,7 @@ export const ldFlagOverrides: Record<string, boolean | string | number> = {
 export const measureAbbrList = {
   ADULT: [
     "AAB-AD",
+    "AAF-AD",
     "AIS-AD",
     "BCS-AD",
     "CBP-AD",
